@@ -9,6 +9,8 @@ https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/ , BodyParts3D_3.0_
 smoothed, simplified, mirrored left to right, the latissimus kept as its outer face with its flat tendon tinted by us.
 Rotatores, the posterior layer of the thoracolumbar fascia and the face and jaw muscles were left out.
 The other 574 structures are still Ecorche's edited version of BodyParts3D release 4.0, so the file as a whole stays CC BY-SA 4.0.
+On 2027-01-01 the muscles were resized by us: the man 1.2 times, the woman 1.0 times the average volume measured by MRI in 24 men and 24 women
+(bioRxiv 2025.04.01.646599, supplementary table S5; only the numbers were used, scaled by height and weight).
 
 shell.bin (see-through outline of the muscle view), CC BY-SA 4.0: computed by us from the muscles and bones in body.bin.
 It is not a scan of a person; the thickness of skin and fat is an estimate.
@@ -39,6 +41,8 @@ Skin relief and creases are drawn by us and estimated from the joint angles of t
 cloth.bin and the cloth part of every movement file (tee and shorts): sewing patterns drafted for this body with GarmentCode by
 Maria Korosteleva (github.com/maria-korosteleva/GarmentCode, commit 3b3c23c), MIT License, full text below. Sewn together and
 simulated on this body with our own cloth solver. Fit, weight and stiffness of the cloth are our settings.
+new/ and newf/ (clothes, skin and hands of the barbell movements): simulated by us with ppf-contact-solver by ZOZO, Inc.
+(github.com/st-tech/ppf-contact-solver), Apache License 2.0. The solver itself is not part of this site.
 
 Squat muscle estimates: muscle strengths and knee/ankle moment arms from the OpenSim Gait2392 model
 (Delp SL, Loan JP, Hoy MG, Zajac FE, Topp EL, Rosen JM, Thelen DG, Anderson FC, Seth A), CC BY 3.0
