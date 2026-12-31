@@ -178,7 +178,7 @@ for(const id of['mtr','scr'])$(id).onclick=e=>{if($('sbody')?.skip)return;const 
 // ---------- system
 const src=o=>{const p=$('srcp');if(o&&!p.innerHTML)p.innerHTML=$('about').innerHTML;p.hidden=!o;$('bsrc').setAttribute('aria-expanded',o)};
 // man or woman: the same movements on either body. Sits with the other whole-page choices (sources, day and night); the page remembers it, and ?body=f still opens on the woman
-{let fem=/body=f\b/.test(location.search);try{if(localStorage.fxBody)fem=localStorage.fxBody==='1'}catch{};const pic=f=>document.documentElement.classList.toggle('fem',f),put=seg($('bsex'),fem?1:0,v=>{try{localStorage.fxBody=v}catch{};FX.body(v==='1').then(()=>{pic(v==='1');later()},e=>{console.error(e);put(0);pic(false)})});if(fem)FX.body(true).then(()=>{pic(true);later()},e=>{console.error(e);put(0)})}
+{let bv,fem=/body=f\b/.test(location.search);try{if(localStorage.fxBody)fem=localStorage.fxBody==='1'}catch{};const pic=f=>document.documentElement.classList.toggle('fem',f),put=seg($('bsex'),fem?1:0,v=>{bv=v;try{localStorage.fxBody=v}catch{};FX.body(v==='1').then(()=>{if(bv!==v)return;pic(v==='1');later()},e=>{console.error(e);put(0);pic(false)})});if(fem)FX.body(true).then(()=>{pic(true);later()},e=>{console.error(e);put(0)})}
 $('bsrc').innerHTML=IC.info;$('bthm').innerHTML=IC.sun;$('bsrc').onclick=()=>src($('srcp').hidden);$('bthm').onclick=()=>FX.theme(!FX.day);
 $('grab').onclick=()=>{B.classList.toggle('shut');later()};
 // two readings of the same numbers: every muscle right now (dot meters), or every muscle over the whole repetition (strips)
