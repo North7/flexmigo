@@ -1,0 +1,87 @@
+name: Deploy to Cloudflare Pages
+
+# flexmigo.aronlab.dev：把 walker/（純靜態頁）部署到 Cloudflare Pages。
+# 觸發：push 到 main、手動 workflow_dispatch。
+# 需要倉庫 Secrets：CLOUDFLARE_API_TOKEN（Account › Cloudflare Pages › Edit）、CLOUDFLARE_ACCOUNT_ID；還沒設定時直接略過。
+
+on:
+  push:
+    branches: [main]
+    paths: ['walker/**', '.github/workflows/cloudflare.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+
+env:
+  PROJECT: flexmigo
+  DOMAIN: flexmigo.aronlab.dev
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    steps:
+      - name: Secrets 還沒設定就略過
+        if: env.HAS_TOKEN != 'true'
+        run: echo "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 還沒設定，這次不部署。"
+
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+
+      # 網站＝walker/ 原樣，加上搜尋和分享用的說明
+      - name: 組成網站資料夾
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          cp -r walker site
+          python3 - <<'PY'
+          p='site/index.html'; s=open(p,encoding='utf-8').read(); t='<title>Flexmigo</title>'
+          assert s.count(t)==1
+          d='在瀏覽器裡看 3D 人體做健身和瑜伽動作，同時看到每塊肌肉出多少力。72 個動作，男女兩種身體。'
+          m=t+f'\n<meta name="description" content="{d}">\n<link rel="canonical" href="https://flexmigo.aronlab.dev/">\n<meta property="og:title" content="Flexmigo"><meta property="og:description" content="{d}"><meta property="og:url" content="https://flexmigo.aronlab.dev/"><meta property="og:type" content="website">'
+          open(p,'w',encoding='utf-8').write(s.replace(t,m))
+          PY
+
+      - name: 確認 Pages 專案存在（第一次會建立）
+        if: env.HAS_TOKEN == 'true'
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ env.PROJECT }} --production-branch=main
+
+      - name: 部署
+        if: env.HAS_TOKEN == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=${{ env.PROJECT }} --branch=main --commit-dirty=true
+
+      # 第一次：把 flexmigo.aronlab.dev 綁到這個 Pages 專案（已經綁過會回錯誤，忽略）
+      - name: 綁自訂網域
+        if: env.HAS_TOKEN == 'true'
+        continue-on-error: true
+        run: |
+          curl -sS -X POST "https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/pages/projects/${PROJECT}/domains" \
+            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" -H "Content-Type: application/json" \
+            --data "{\"name\":\"${DOMAIN}\"}" | head -c 600; echo
+
+      # 第一次：在 aronlab.dev 加一筆 CNAME（flexmigo → flexmigo.pages.dev）。已經有了會回錯誤，忽略
+      - name: 建 DNS 記錄
+        if: env.HAS_TOKEN == 'true'
+        continue-on-error: true
+        run: |
+          ZONE=$(curl -sS "https://api.cloudflare.com/client/v4/zones?name=aronlab.dev" -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" | python3 -c 'import sys,json; r=json.load(sys.stdin)["result"]; print(r[0]["id"] if r else "")')
+          echo "zone: ${ZONE:-（找不到，Token 可能沒有 DNS 權限）}"
+          [ -n "$ZONE" ] || exit 0
+          curl -sS -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE/dns_records" \
+            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" -H "Content-Type: application/json" \
+            --data '{"type":"CNAME","name":"flexmigo","content":"flexmigo.pages.dev","proxied":true}' | head -c 600; echo

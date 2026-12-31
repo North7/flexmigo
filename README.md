@@ -8,6 +8,8 @@ An interactive 3D body that shows which muscles work in 72 gym and yoga movement
 - 五種畫面：外觀、圖解、寫實、透視、骨骼
 - 每塊肌肉標示主力、輔助或穩定；有肌電研究的用實測值，沒有的用力學推算，只寫等級
 
+線上版：https://flexmigo.aronlab.dev（準備中）
+
 ## 打開來看
 
 純靜態網頁，不用安裝或編譯：
