@@ -1,0 +1,11 @@
+# 只放可以公開的部分；其他（筆記、論文、外部模型、中間檔）都留在本機
+/*
+!/.gitignore
+!/README.md
+!/walker/
+!/tools/
+!/logo/
+/logo/v1/
+/logo/compare.*
+.DS_Store
+__pycache__/

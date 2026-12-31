@@ -1,0 +1,3 @@
+# pack the simulated cloth as it is, without ironing. zsh v34/raw.sh move...
+cd $WORK/work; export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for m in "$@"; do cp v19/sim/$m.raw v19/sim/$m.out && NOIRON=1 zsh v19/fin.sh $m > v34/ni/$m.log 2>&1 && zsh v31/post.sh $m >> v34/ni/$m.log 2>&1 && echo "RAW $m" || echo "FAIL $m"; done

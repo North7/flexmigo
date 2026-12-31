@@ -1,0 +1,3 @@
+# finished clothes into the page: merge with the page's current frames and muscle levels, then copy.  zsh v31/take.sh move...
+cd $WORK/work; W1="$FLEXMIGO/walker"
+v/bin/python v19/put.py "$W1" $@ && for m in $@; do cp v19/page/$m.json v19/page/$m.bin "$W1/"; done; echo taken $@

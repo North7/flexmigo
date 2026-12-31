@@ -1,0 +1,1 @@
+L=$1; awk '/advance:/{v=$3; if($4=="sec")v*=1000; n++; t+=v; s=s" "int(v)} /newton_steps:/{k=k" "$3} END{print "steps",n,"mean ms",t/n; print "ms:",substr(s,length(s)-200); print "newton:",substr(k,length(k)-120)}' $L

@@ -1,0 +1,7 @@
+// the small pictures on the display buttons: paste into the console of the page on localhost (needs window.__w and the receiver on 8799)
+const w=window.__w,R=FX.R,cam=FX.cam,c=R.domElement,T=FX.T,S=288,tile=96,ST=[['skin',2],['all',2],['all',0],['all',1],['bone',0],['all',2],['half',2],['deep',2]];
+window.mkLooks=async(day,name,id='latraise',t=.5)=>{const M=document.createElement('canvas');M.width=tile*8;M.height=tile;const g=M.getContext('2d');FX.theme(day);const m=FX.mv[id];await w.show(id,t);w.pause();
+ for(const[i,[l,k]]of ST.entries()){FX.lay(l);FX.look(k);let n=0;for(;n<160;n++){m.t=t;w.step(.033);if(l==='skin'&&!(w.SKIN.x>.99&&m.cloth&&m.cloth.tex)){if(n%20===19)await new Promise(r=>setTimeout(r,30));n=Math.min(n,100)}}
+  const th=w.B.thorax,c0=FX.D.c0[th],to=new T.Vector3(c0[0],c0[1]+.2,c0[2]).applyMatrix4(FX.U.uB.value[th]),az=.42,el=.1,d=1.3;R.setPixelRatio(1);R.setSize(S,S,false);cam.clearViewOffset();cam.aspect=1;cam.updateProjectionMatrix();cam.up.set(0,1,0);cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(d).add(to);cam.lookAt(to);cam.updateMatrixWorld();w.draw();g.drawImage(c,0,0,c.width,c.height,i*tile,0,tile,tile)}
+ const b=await new Promise(r=>M.toBlob(r,'image/jpeg',.9));await fetch('http://127.0.0.1:8799/'+name,{method:'POST',mode:'no-cors',body:b});FX.lay('all');FX.look(2);FX.refit();return b.size};
+// await mkLooks(false,'lkd'); await mkLooks(true,'lkl')  ->  walker/looks-d.jpg, looks-l.jpg

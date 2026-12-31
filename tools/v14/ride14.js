@@ -1,0 +1,6 @@
+  ...Object.fromEntries(['dbbench','frontraise','revfly','ohext','hammer','dbrow'].map(k=>[k,()=>[EQ.G[k+'D']].flat().forEach((o,i)=>{const M=U.uB.value[B['hand'+'LR'[i]]];o.position.set(i?-.26:.26,.812,.0805).applyMatrix4(M);o.position.y-=lift;o.quaternion.setFromRotationMatrix(M)})])),
+  incline:(g,at,e)=>{const b=at(e.bar);EQ.G.incB.position.set(0,b[0],b[1])},
+  abwheel:(g,at,e)=>{const b=at(e.bar);EQ.G.abW.position.set(0,b[0],b[1]);EQ.G.abW.rotation.x=b[1]/.107},
+  facepull:(g,at,e)=>{const k=at(e.knot),G=EQ.G,[y,z]=e.wheel,l=Math.hypot(y-k[0],z-k[1]),s=Math.max(0,l-.33),K=new T.Vector3(0,k[0],k[1]);G.faK.position.copy(K);G.faS.position.y=.02+s;G.faC[0]([0,k[0],k[1]],[0,y+.02,z-.03]);G.faC[1]([0,y+.04,z+.03],[0,2.03,1.27]);G.faC[2]([0,2.03,1.32],[0,.68+s,1.32]);
+    G.faR.forEach((r,i)=>{const M=U.uB.value[B['hand'+'LR'[i]]],q=i?-1:1,a=new T.Vector3(q*.212,.812,.0805).applyMatrix4(M),b=new T.Vector3(q*.325,.812,.0805).applyMatrix4(M);a.y-=lift;b.y-=lift;r.a(K,a);r.b(a,b);r.k.position.copy(b)})},
+  pallof:(g,at,e)=>{const b=at(e.bar),G=EQ.G,d=[.94,.34-b[1]],l=Math.hypot(...d),s=Math.max(0,l-.93);G.plB.position.set(0,b[0],b[1]);G.plB.rotation.y=-Math.atan2(d[1],d[0]);G.plS.position.y=.02+s;G.plC[0]([d[0]/l*.135,b[0],b[1]+d[1]/l*.135],[.93,1.19,.34]);G.plC[1]([.985,1.23,.34],[1.075,1.68,.34]);G.plC[2]([1.12,1.68,.34],[1.12,.68+s,.34])},

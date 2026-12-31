@@ -1,0 +1,71 @@
+body.bin (3D body), CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Adapted from Ecorche (github.com/Charleeh/ecorche), CC BY-SA 4.0, which is based on BodyParts3D,
+(c) The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0.
+Changes: mesh simplified, fingers curled, eyes recoloured, skinned to a 21-bone rig, repacked for the web.
+Since 2026-12-31 none of the 60 structures that Ecorche took from Z-Anatomy is in this file. Latissimus dorsi, rectus abdominis,
+internal oblique, transversus abdominis, quadratus lumborum and multifidus were built again by us from BodyParts3D release 3.0
+(BodyParts3D, Copyright (c) The Database Center for Life Science, licensed under CC BY 4.0,
+https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/ , BodyParts3D_3.0_obj_99.zip): fitted to this body bone by bone,
+smoothed, simplified, mirrored left to right, the latissimus kept as its outer face with its flat tendon tinted by us.
+Rotatores, the posterior layer of the thoracolumbar fascia and the face and jaw muscles were left out.
+The other 574 structures are still Ecorche's edited version of BodyParts3D release 4.0, so the file as a whole stays CC BY-SA 4.0.
+
+shell.bin (see-through outline of the muscle view), CC BY-SA 4.0: computed by us from the muscles and bones in body.bin.
+It is not a scan of a person; the thickness of skin and fat is an estimate.
+
+skin.bin (body outline), CC0 1.0: MakeHuman base mesh, targets, rig and weights from
+github.com/makehumancommunity/mpfb2, commit a83311234c1831abb8909d4b1f47672d760f1f0b.
+Changes: head removed, posed and scaled to our rig, weights mapped to 21 bones, smoothed, simplified, repacked.
+
+walk.json: joint angles and seven EMG curves averaged from Van Criekinge et al. (2023), CC0,
+https://doi.org/10.1038/s41597-023-02767-y . Arm swing and pelvis sway are estimates.
+Other leg curves, all squat EMG curves and squat hip, knee and ankle angles: participant-weighted means of
+curves in GaitAtlas 1.0.0, CC BY 4.0, https://doi.org/10.5281/zenodo.24016895 . The original data sets,
+their authors and licences (CC0, CC BY 4.0, CC BY 3.0 NL) are listed under "src" in walk.json.
+Deltoid, biceps, triceps and forearm curves: traced by us from figure 3 of Sylos-Labini et al. (2018),
+CC BY 4.0, https://doi.org/10.3389/fphys.2018.00179 .
+Latissimus dorsi and rectus abdominis curves: traced by us from figure 4 of Pellegrini et al. (2015),
+CC BY 4.0, https://doi.org/10.1371/journal.pone.0138906 .
+Changes: averaged, resampled, scaled to each muscle's own peak. Muscles with walk/squat = null have no data.
+
+squat.json: body poses solved from the measured mean angles above. Trunk lean, arms and stance width are estimates.
+
+three.js: MIT License, (c) three.js authors.
+
+Skin colour ratios (blood, melanin) were computed with the skin model in "Nobody" by Ediz Ege Mercan, MIT License,
+Copyright (c) 2026 Ediz Ege Mercan, https://github.com/EddizEge/nobody . The rounded pore pattern follows its idea; the code here is our own.
+Skin relief and creases are drawn by us and estimated from the joint angles of the moment.
+
+cloth.bin and the cloth part of every movement file (tee and shorts): sewing patterns drafted for this body with GarmentCode by
+Maria Korosteleva (github.com/maria-korosteleva/GarmentCode, commit 3b3c23c), MIT License, full text below. Sewn together and
+simulated on this body with our own cloth solver. Fit, weight and stiffness of the cloth are our settings.
+
+Squat muscle estimates: muscle strengths and knee/ankle moment arms from the OpenSim Gait2392 model
+(Delp SL, Loan JP, Hoy MG, Zajac FE, Topp EL, Rosen JM, Thelen DG, Anderson FC, Seth A), CC BY 3.0
+https://creativecommons.org/licenses/by/3.0/ - scaled to this body. Arm strengths after Saul et al. 2015,
+shoulder-blade strengths after Seth et al. 2019.
+
+----
+GarmentCode licence
+
+MIT License
+
+Copyright (c) 2024 Maria Korosteleva
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

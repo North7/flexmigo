@@ -1,0 +1,3 @@
+# iron the run that is already there, pack, finish, put into the page. zsh v34/redo.sh move...
+cd $WORK/work; export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for m in "$@"; do v/bin/python v19/iron.py v19/sim/$m.raw v19/sim/$m.out $m > v34/r/$m.log 2>&1 && NOIRON=1 zsh v19/fin.sh $m >> v34/r/$m.log 2>&1 && zsh v31/post.sh $m >> v34/r/$m.log 2>&1 && echo "REDONE $m" || echo "FAIL $m"; done

@@ -1,0 +1,5 @@
+import sys,numpy as np;P='../ppf';O=P+'/dl/root/out/';V=np.load('v11/body.npz')['V'].astype(float);T=np.load(O+'tri_old.npy');C=V[T].mean(1);e=np.concatenate([np.c_[np.sort(T[:,[a,(a+1)%3]],1),np.arange(len(T))] for a in range(3)]);e=e[np.lexsort((e[:,1],e[:,0]))];k=(e[1:,:2]==e[:-1,:2]).all(1);pr=np.c_[e[:-1][k][:,2],e[1:][k][:,2]];c=C[pr[:,0]]
+Z={'shoulder/neck':(c[:,1]>1.36)&(c[:,1]<1.5),'wrist+hand':(c[:,1]<.95)&(abs(c[:,0])>.2),'forearm+elbow':(c[:,1]>.95)&(c[:,1]<1.2)&(abs(c[:,0])>.19),'trunk':(c[:,1]>.95)&(c[:,1]<1.36)&(abs(c[:,0])<.16),'hip+thigh':(c[:,1]>.56)&(c[:,1]<.95)&(abs(c[:,0])<.2),'knee':(c[:,1]>.38)&(c[:,1]<.56),'shin+foot':c[:,1]<.38}
+def an(Y):n=np.cross(Y[T[:,1]]-Y[T[:,0]],Y[T[:,2]]-Y[T[:,0]]);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-12;return np.degrees(np.arccos(np.clip((n[pr[:,0]]*n[pr[:,1]]).sum(1),-1,1)))
+for a in sys.argv[1:]:
+    f,i=a.split(':');Y=np.load(O+f+'.npy').astype(float);Y=Y[int(i)] if Y.ndim==3 else Y;q=an(Y);print(a,{n:int((q[m]>40).sum()) for n,m in Z.items()})
