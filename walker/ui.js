@@ -1,5 +1,6 @@
 // The new shell. The engine (app.js) keeps doing the body, the movements and the numbers; everything a person touches is here.
 import './app.js';
+import {TIPS} from './tips.js';
 const FX=window.FX,{D,MV,mv,TOOL,PART,GRP,IX,AIM,SAY,AXL,T,cam,ctl}=FX,G=D.groups;
 const $=i=>document.getElementById(i),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mod=x=>((x%1)+1)%1,mob=()=>innerWidth<=760,B=document.body,UI=$('ui'),nm=g=>g.zh.replace(/（.*/,'');
 
@@ -54,7 +55,8 @@ function build(){const m=FX.mode;cur=m;const rows=rowsOf(m);sided=!!(m.two||m.so
   $('axl').innerHTML=`<span style="left:0">${ax[0]}</span><span style="left:${mid*100}%">${ax[1]}</span><span style="left:100%">${ax[2]}</span>`;$('tks').innerHTML=SAY[m.id].slice(0,-1).map(z=>`<i style="left:${z[0]*100}%"></i>`).join('');
   $('rail').setAttribute('aria-label',m.zh+'一次的進度');lastCue='';title()}
 const mark=()=>{const i=String(FX.sel);document.querySelectorAll('#mtr [data-i],#scr [data-i]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.i===i))};
-function title(){const m=FX.want;$('tn').textContent=m.zh;$('ts').textContent=`${TOOL[m.id]} · ${AIM[m.id]}`;$('ttl').querySelector('.pi').innerHTML=PI[FX.partOf(m.id)];$('ttl').classList.toggle('wait',m!==FX.mode)}
+// 名稱下面放這個動作最重要的一句（tips.js，出處在右上角的資料來源裡）；沒有提示的動作照舊寫器材和部位
+function title(){const m=FX.want,x=TIPS[m.id],e=$('ts'),s=x?x[0]:`${TOOL[m.id]} · ${AIM[m.id]}`;$('tn').textContent=m.zh;if(e.textContent!==s){e.textContent=s;e.className=x?'tip':'';void e.offsetWidth;e.classList.add('in')}$('ttl').querySelector('.pi').innerHTML=PI[FX.partOf(m.id)];$('ttl').classList.toggle('wait',m!==FX.mode)}
 
 // ---------- what is on show: five pictures side by side, clothed, muscles as a diagram, muscles as they look, see-through, bones. One tap each.
 // Only the two muscle pictures have one more choice, how deep to look (surface, half cut away, deep layer); so 1 + 3 + 3 + 1 + 1 = 9 pictures, none twice.
@@ -181,7 +183,7 @@ $('bf').innerHTML=S('','<g opacity=".5"><circle cx="12" cy="4.3" r="2"/><path d=
 $('bf').onclick=async()=>{const b=$('bf');if(b.disabled)return;b.disabled=true;try{const f=await import('./finder.js');if(!FX.guest){closeDet();pop(false);src(false)}await f.toggle()}catch(e){console.error(e);b.lastElementChild.textContent='沒載到，再點一次';setTimeout(()=>b.lastElementChild.textContent='從身體找',3000)}b.disabled=false};
 
 // ---------- system
-const src=o=>{const p=$('srcp');if(o&&!p.innerHTML)p.innerHTML=$('about').innerHTML;p.hidden=!o;$('bsrc').setAttribute('aria-expanded',o)};
+const src=o=>{const p=$('srcp'),x=cur&&TIPS[cur.id];if(o){if(!p.innerHTML)p.innerHTML='<p id="tipsrc"></p>'+$('about').innerHTML;$('tipsrc').hidden=!x;$('tipsrc').innerHTML=x?`<b>${cur.zh}的重點</b>「${x[0]}」，依據 <a href="${x[2]}" target="_blank" rel="noopener">${x[1]}</a>。`:''}p.hidden=!o;$('bsrc').setAttribute('aria-expanded',o)};
 // man or woman: the same movements on either body. Sits with the other whole-page choices (sources, day and night); the page remembers it, and ?body=f still opens on the woman
 {let bv,fem=/body=f\b/.test(location.search);try{if(localStorage.fxBody)fem=localStorage.fxBody==='1'}catch{};const pic=f=>document.documentElement.classList.toggle('fem',f),put=seg($('bsex'),fem?1:0,v=>{bv=v;try{localStorage.fxBody=v}catch{};FX.body(v==='1').then(()=>{if(bv!==v)return;pic(v==='1');later()},e=>{console.error(e);put(0);pic(false)})});if(fem)FX.body(true).then(()=>{pic(true);later()},e=>{console.error(e);put(0)})}
 $('bsrc').innerHTML=IC.info;$('bthm').innerHTML=IC.sun;$('bsrc').onclick=()=>src($('srcp').hidden);$('bthm').onclick=()=>FX.theme(!FX.day);
