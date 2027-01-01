@@ -2,9 +2,9 @@
 
 在瀏覽器裡看 3D 人體做健身和瑜伽動作，同時看到每塊肌肉出多少力。先選部位，再選肌肉，再選動作；也可以直接點身體上的肌肉，找出練它的動作。
 
-An interactive 3D body that shows which muscles work, and which are being stretched, in 82 gym, yoga and stretching movements, for a male and a female body, right in the browser.
+An interactive 3D body that shows which muscles work, and which are being stretched, in 96 gym, yoga and stretching movements, for a male and a female body, right in the browser.
 
-- 82 個動作（健身、瑜伽、拉伸），男女兩種身體
+- 96 個動作（健身、瑜伽、拉伸），男女兩種身體
 - 五種畫面：外觀、圖解、寫實、透視、骨骼
 - 每塊肌肉標示主力、輔助或穩定；有肌電研究的用實測值，沒有的用力學推算，只寫等級
 

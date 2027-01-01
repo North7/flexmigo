@@ -37,7 +37,7 @@ function rowsOf(m){const ix=IX[m.id]||{},out=[];G.forEach((g,i)=>{const d=FX.dat
 function val(r,m,s,p){const d=r.d;if(d.na)return{v:0,t:'算不準',w:1};const a=FX.at(d.c,(p??m.t)+(m.two?s*.5:0));if(r.k==='str')return{v:a*d.v*(s?d.r:d.l)*100,t:d.lv,w:1,s:1};
   if(r.k==='pct'){let v=a*d.m;v*=(s?d.r:d.l)??(m.solo&&s?m.solo:1);return d.lv?{v,t:d.inf?'沒有實測':d.lv,w:1}:{v,t:(d.est?'約 ':'')+Math.round(v),u:1}}
   if(r.k==='tiny')return{v:2+3*a,t:'很低',w:1};return{v:a*40,t:d.tier||'時機',w:1,b:1}}
-const midOf=m=>({walk:.61,lunge:.5,catcow:.5,child:.5,hipflexor:.5,hamstring:.5,figure4:.5,plantar:.5,calfwall:.5,doorway:.5,neckside:.5,quadstand:.5}[m.id]||.46),axOf=m=>AXL[m.id]||['站直','最低點','站直'];
+const midOf=m=>({walk:.61,lunge:.5,catcow:.5,child:.5,hipflexor:.5,hamstring:.5,figure4:.5,plantar:.5,calfwall:.5,doorway:.5,neckside:.5,quadstand:.5,lowlunge:0.5,triangle:0.5,sideangle:0.5,chaturanga:0.5,boat:0.5,pigeon:0.57,seatedfold:0.5,camel:0.5,mountain:0.5,forwardfold:0.57,butterfly:0.5,seatedtwist:0.5,highlunge:0.5,savasana:0.5}[m.id]||.46),axOf=m=>AXL[m.id]||['站直','最低點','站直'];
 const grad=(r,m,s)=>{const a=[];for(let i=0;i<=30;i++){const x=val(r,m,s,i/30);a.push((x.s?`color-mix(in srgb,var(--str) ${Math.round(x.v)}%,transparent)`:x.b?`color-mix(in srgb,var(--dim) ${Math.round(x.v*2)}%,transparent)`:ramp(x.v,.14+.86*clamp(x.v/38)))+` ${(i/30*100).toFixed(1)}%`)}return`linear-gradient(90deg,${a.join()})`};
 
 let cur=null,live=[],sided=false;
@@ -49,8 +49,8 @@ function build(){const m=FX.mode;cur=m;const rows=rowsOf(m);sided=!!(m.two||m.so
     s+=`<button class="srow${cls}" data-i="${r.i}" style="--i:${i++}"><span class="nm">${nm(r.g)}</span><span class="st${sided?' two':''}">${lr.map((l,k)=>`<i style="background-image:${grad(r,m,k)}"></i>`).join('')}</span><em class="vv"></em></button>`}
   if(last){h+='</div>';s+='</div>'}
   if(rest.length){const a=rest.filter(r=>r.sec===5).length,b=rest.length-a;h+=`<button id="rest" aria-expanded="false">另外 ${[a&&`${a} 塊幾乎沒用到`,b&&`${b} 塊算不準`].filter(Boolean).join('、')}${IC.chev}</button><div id="restl" hidden>${rest.map(r=>`<button data-i="${r.i}">${nm(r.g)}</button>`).join('')}</div>`}
-  const ax=axOf(m),mid=midOf(m);$('mtr').innerHTML=h;$('scr').innerHTML=`<div id="sax"><span style="left:0">${ax[0]}</span><span style="left:${mid*100}%">${ax[1]}</span><span style="left:100%">${ax[2]}</span></div><div id="sbody"><i id="ph"></i>${s}</div>`;
-  {const n=main.filter(r=>r.k==='str').length,w=main.length-n,x=!!FX.STX[m.id];B.classList.toggle('strm',x);$('dh').firstElementChild.textContent=x?'拉長與出力':'肌肉出力';$('dn').textContent=n?`${n} 塊被拉長${w?`，${w} 塊出力`:''}`:main.length+' 塊在用力'}
+  const ax=axOf(m),mid=midOf(m);$('mtr').innerHTML=h||'<p style="margin:12px 0;line-height:1.7">地板托住全身，沒有一塊肌肉需要用力，也沒有一塊被拉長。</p>';B.classList.toggle('resting',!h);$('scr').innerHTML=`<div id="sax"><span style="left:0">${ax[0]}</span><span style="left:${mid*100}%">${ax[1]}</span><span style="left:100%">${ax[2]}</span></div><div id="sbody"><i id="ph"></i>${s}</div>`;
+  {const n=main.filter(r=>r.k==='str').length,w=main.length-n,x=!!FX.STX[m.id];B.classList.toggle('strm',x);$('dh').firstElementChild.textContent=x?'拉長與出力':'肌肉出力';$('dn').textContent=n?`${n} 塊被拉長${w?`，${w} 塊出力`:''}`:main.length?main.length+' 塊在用力':'全身放鬆'}
   const A=$('mtr').querySelectorAll('.row'),Z=$('scr').querySelectorAll('.srow');live=main;main.forEach((r,k)=>{r.el=A[k];r.se=Z[k];r.fl=[...A[k].querySelectorAll('.fl')];r.vv=A[k].querySelector('.vv');r.sv=Z[k].querySelector('.vv');r.q=[-1,-1];r.tx=''});
   $('axl').innerHTML=`<span style="left:0">${ax[0]}</span><span style="left:${mid*100}%">${ax[1]}</span><span style="left:100%">${ax[2]}</span>`;$('tks').innerHTML=SAY[m.id].slice(0,-1).map(z=>`<i style="left:${z[0]*100}%"></i>`).join('');
   $('rail').setAttribute('aria-label',m.zh+'一次的進度');lastCue='';title()}
