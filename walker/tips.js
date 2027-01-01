@@ -111,5 +111,7 @@ quadstand:['身體站直，腰不要往後彎','美國骨科醫學會','https://
 wristflex:['手肘伸長，但不要鎖死','美國骨科醫學會','https://orthoinfo.aaos.org/globalassets/pdfs/2024-therapeutic-exercise-program-for-radial-tunnel-syndrome.pdf'],
 crossarm:['手扣在上臂，不要壓手肘','美國骨科醫學會','https://www.orthoinfo.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/'],
 triover:['肩膀放低，手輕輕壓就好','ACE','https://www.acefitness.org/resources/everyone/exercise-library/174/overhead-triceps-stretch/'],
-sidebend:['正正往旁邊彎，身體不要扭轉','Cedars-Sinai','https://www.cedars-sinai.org/health-topics/the-side-bend-stretch-a-gentle-exercise']
+sidebend:['正正往旁邊彎，身體不要扭轉','Cedars-Sinai','https://www.cedars-sinai.org/health-topics/the-side-bend-stretch-a-gentle-exercise'],
+siderot:['手肘貼著身體，身體不要往後倒','美國骨科醫學會','https://www.orthoinfo.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/'],
+seatcalf:['腳跟放到最低，再踮到最高','PureGym','https://puregym.com/exercises/legs/calf-exercises/seated-calf-raises']
 };
