@@ -1,6 +1,7 @@
 // The new shell. The engine (app.js) keeps doing the body, the movements and the numbers; everything a person touches is here.
 import './app.js';
 import {TIPS} from './tips.js';
+import {breath,breathSrc,trim,WORD} from './breath.js';
 const FX=window.FX,{D,MV,mv,TOOL,PART,GRP,IX,AIM,SAY,AXL,T,cam,ctl}=FX,G=D.groups;
 const $=i=>document.getElementById(i),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mod=x=>((x%1)+1)%1,mob=()=>innerWidth<=760,B=document.body,UI=$('ui'),nm=g=>g.zh.replace(/（.*/,'');
 
@@ -53,7 +54,7 @@ function build(){const m=FX.mode;cur=m;const rows=rowsOf(m);sided=!!(m.two||m.so
   {const n=main.filter(r=>r.k==='str').length,w=main.length-n,x=!!FX.STX[m.id];B.classList.toggle('strm',x);$('dh').firstElementChild.textContent=x?'拉長與出力':'肌肉出力';$('dn').textContent=n?`${n} 塊被拉長${w?`，${w} 塊出力`:''}`:main.length?main.length+' 塊在用力':'全身放鬆'}
   const A=$('mtr').querySelectorAll('.row'),Z=$('scr').querySelectorAll('.srow');live=main;main.forEach((r,k)=>{r.el=A[k];r.se=Z[k];r.fl=[...A[k].querySelectorAll('.fl')];r.vv=A[k].querySelector('.vv');r.sv=Z[k].querySelector('.vv');r.q=[-1,-1];r.tx=''});
   $('axl').innerHTML=`<span style="left:0">${ax[0]}</span><span style="left:${mid*100}%">${ax[1]}</span><span style="left:100%">${ax[2]}</span>`;$('tks').innerHTML=SAY[m.id].slice(0,-1).map(z=>`<i style="left:${z[0]*100}%"></i>`).join('');
-  $('rail').setAttribute('aria-label',m.zh+'一次的進度');lastCue='';title()}
+  $('rail').setAttribute('aria-label',m.zh+'一次的進度');lastCue='';cueRoom();title()}
 const mark=()=>{const i=String(FX.sel);document.querySelectorAll('#mtr [data-i],#scr [data-i]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.i===i))};
 // 名稱下面放這個動作最重要的一句（tips.js，出處在右上角的資料來源裡）；沒有提示的動作照舊寫器材和部位
 function title(){const m=FX.want,x=TIPS[m.id],e=$('ts'),s=x?x[0]:`${TOOL[m.id]} · ${AIM[m.id]}`;$('tn').textContent=m.zh;if(e.textContent!==s){e.textContent=s;e.className=x?'tip':'';void e.offsetWidth;e.classList.add('in')}$('ttl').querySelector('.pi').innerHTML=PI[FX.partOf(m.id)];$('ttl').classList.toggle('wait',m!==FX.mode)}
@@ -189,7 +190,7 @@ $('bf').innerHTML=S('','<g opacity=".5"><circle cx="12" cy="4.3" r="2"/><path d=
 $('bf').onclick=async()=>{const b=$('bf');if(b.disabled)return;b.disabled=true;try{const f=await import('./finder.js');if(!FX.guest){closeDet();pop(false);src(false)}await f.toggle()}catch(e){console.error(e);b.lastElementChild.textContent='沒載到，再點一次';setTimeout(()=>b.lastElementChild.textContent='從身體找',3000)}b.disabled=false};
 
 // ---------- system
-const src=o=>{const p=$('srcp'),x=cur&&TIPS[cur.id];if(o){if(!p.innerHTML)p.innerHTML='<p id="tipsrc"></p>'+$('about').innerHTML;$('tipsrc').hidden=!x;$('tipsrc').innerHTML=x?`<b>${cur.zh}的重點</b>「${x[0]}」，依據 <a href="${x[2]}" target="_blank" rel="noopener">${x[1]}</a>。`:''}p.hidden=!o;$('bsrc').setAttribute('aria-expanded',o)};
+const src=o=>{const p=$('srcp'),x=cur&&TIPS[cur.id];if(o){if(!p.innerHTML)p.innerHTML='<p id="tipsrc"></p>'+$('about').innerHTML;$('tipsrc').hidden=!x;$('tipsrc').innerHTML=x?`<b>${cur.zh}的重點</b>「${x[0]}」，依據 <a href="${x[2]}" target="_blank" rel="noopener">${x[1]}</a>。`+breathSrc(cur.id,x):''}p.hidden=!o;$('bsrc').setAttribute('aria-expanded',o)};
 // man or woman: the same movements on either body. Sits with the other whole-page choices (sources, day and night); the page remembers it, and ?body=f still opens on the woman
 {let bv,fem=/body=f\b/.test(location.search);try{if(localStorage.fxBody)fem=localStorage.fxBody==='1'}catch{};const pic=f=>document.documentElement.classList.toggle('fem',f),put=seg($('bsex'),fem?1:0,v=>{bv=v;try{localStorage.fxBody=v}catch{};FX.body(v==='1').then(()=>{if(bv!==v)return;pic(v==='1');later()},e=>{console.error(e);put(0);pic(false)})});if(fem)FX.body(true).then(()=>{pic(true);later()},e=>{console.error(e);put(0)})}
 $('bsrc').innerHTML=IC.info;$('bthm').innerHTML=IC.sun;$('bsrc').onclick=()=>src($('srcp').hidden);$('bthm').onclick=()=>FX.theme(!FX.day);
@@ -202,13 +203,17 @@ seg($('dvw'),dview,v=>{dview=v;B.classList.toggle('tl',v==='all');try{localStora
 window.FXbox=()=>{if(FX.guest)return FX.guest.box();const r=$('stage').getBoundingClientRect();let x=r.left,w=r.width,top=r.top+18,bot=r.bottom-48;if(mob())w-=44;w=Math.max(220,w);bot=Math.max(top+200,bot);return{x,w,top,h:bot-top,bot}};
 let lt=0;const later=()=>{clearTimeout(lt);lt=setTimeout(()=>{place();FX.refit();curve();moreTick()},30)};
 addEventListener('keydown',e=>{if(FX.guest)return;if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeLib();return}if(e.key===' '&&!e.target.closest('button')){e.preventDefault();FX.toggle()}else if(e.key==='Escape'){closeLib();closeDet();pop(false);src(false)}else if(e.key==='/'){e.preventDefault();openLib()}});
-addEventListener('resize',()=>{B.classList.toggle('shut',mob()&&B.classList.contains('shut'));later()});
+addEventListener('resize',()=>{B.classList.toggle('shut',mob()&&B.classList.contains('shut'));cueRoom();later()});
 
 // ---------- every frame
 let lastCue='',lastPlay=null,fr=0,cueHold=0;
+const cueHtml=(m,k,c)=>`<span>${m===mv.walk?'<b>左腿：</b>':''}${k?`<b class="br ${k}"><i></i>${WORD[k]}</b>`:''}${c}</span>`;
+// 先量這個動作最長的那句要幾行，播放時面板就不會忽高忽低
+function cueRoom(){const q=$('cue'),h=q.innerHTML,s=SAY[cur.id];q.style.minHeight='';let x=0;s.forEach((z,i)=>{const p=(i?s[i-1][0]:0)+1e-4,b=breath(cur.id,s,p),k=b?b.k:'';q.innerHTML=cueHtml(cur,k,trim(z[1],k));x=Math.max(x,q.offsetHeight)});q.innerHTML=h;q.style.minHeight=x+'px'}
 function tick(){const now=performance.now(),dt=Math.min(.05,(now-orb.t)/1000);orb.t=now;orbit(dt);const m=FX.mode;if(m!==cur)return;const p=FX.phase;rail.style.setProperty('--p',p.toFixed(4));$('ph')?.style.setProperty('--p',p.toFixed(4));
   read();$('dl').style.transform=`translateX(${(-mod(sph.theta/(2*Math.PI))*$('dial').clientWidth*2).toFixed(1)}px)`;
-  const c=FX.say(m,p);if(c!==lastCue&&now>cueHold){lastCue=c;$('cue').innerHTML=(m===mv.walk?'<b>左腿：</b>':'')+c;rail.setAttribute('aria-valuetext',c)}
+  const br=breath(m.id,SAY[m.id],p),k=br?br.k:'',c=trim(FX.say(m,p),k);if(k+c!==lastCue&&now>cueHold){lastCue=k+c;$('cue').innerHTML=cueHtml(m,k,c);rail.setAttribute('aria-valuetext',(k?WORD[k]+'，':'')+c)}
+  if(k&&k!=='h')$('cue').style.setProperty('--b',(k==='i'?br.f:1-br.f).toFixed(3));
   if(FX.playing!==lastPlay){lastPlay=FX.playing;$('pp').innerHTML=lastPlay?IC.pause:IC.play;$('pp').setAttribute('aria-label',lastPlay?'暫停':'播放')}
   for(const r of live){let best=null;for(let s=0;s<r.fl.length;s++){const x=val(r,m,s),q=Math.ceil(clamp(x.v/100)*24);if(q!==r.q[s]){r.q[s]=q;r.fl[s].style.setProperty('--v',q/24*100+'%')}if(!best||x.v>best.v)best=x}
     if(best.t!==r.tx){r.tx=best.t;const h=best.u?`${best.t}<small>%</small>`:best.t,c2='vv'+(best.w?' w':'');r.vv.innerHTML=r.sv.innerHTML=h;r.vv.className=r.sv.className=c2}}
