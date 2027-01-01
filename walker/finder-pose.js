@@ -42,3 +42,32 @@ export function kneel(P,a,b=0){const H=hands(P),c0=P[B.thighL].p.clone().add(P[B
   for(const s of'LR'){const[h,p,k]=LEG(s).map(i=>P[i]),K=k.p.clone();for(const o of[h,p]){o.p.sub(K).applyQuaternion(r).add(K);o.q.premultiply(r)}}
   const c1=P[B.thighL].p.clone().add(P[B.thighR].p).multiplyScalar(.5),mv=c1.clone().sub(c0),all=[B.pelvis,...TRUNK,...ARMS];all.forEach(i=>P[i].p.add(mv));if(b)spin(P,all,c1,new T.Quaternion().setFromAxisAngle(X,b));
   ['L','R'].forEach((s,i)=>reach(P,s,...H[i]))}
+
+// ---------- 肩頸
+// 聳肩：鎖骨繞著胸口那端往上抬 a、往前帶 f（弧度），肩胛和整隻手跟著走；hold=1 時手握著固定的東西，手掌不動
+export function shrug(P,a,f=0,hold=0,S='LR'){const H=hands(P),tq=P[B.thorax].q,Z=d.set(0,0,1).applyQuaternion(tq).clone(),Y=d.set(0,1,0).applyQuaternion(tq).clone(),I=new T.Quaternion;
+  for(const s of S){const g=s==='L'?1:-1,c=P[B['clav'+s]],b=P[B['scap'+s]],r=new T.Quaternion().setFromAxisAngle(Z,a*g).multiply(q.setFromAxisAngle(Y,-f*g)),v=b.p.clone().sub(c.p).applyQuaternion(r).add(c.p).sub(b.p);
+    c.q.premultiply(r);b.q.premultiply(I.identity().slerp(r,.4));b.p.add(v);ARM(s).forEach(i=>P[i].p.add(v));if(hold)reach(P,s,...H[s==='L'?0:1])}}
+// 前臂撐地時聳肩：手肘和前臂不動，上臂往頭的方向倒，肩膀擠到耳朵旁
+export function sink(P,a){for(const s of'LR'){const h=P[B['hum'+s]],K=P[B['ulna'+s]].p,p0=h.p.clone(),up=d.copy(P[B.head].p).sub(P[B.thorax].p).normalize().clone(),ax=e.copy(p0).sub(K).cross(up).normalize().clone();
+    spin(P,[B['hum'+s]],K,q.setFromAxisAngle(ax,a).clone());const v=h.p.clone().sub(p0);P[B['scap'+s]].p.add(v);const c=P[B['clav'+s]],b=P[B['scap'+s]];c.q.premultiply(q.setFromUnitVectors(d.copy(b.p).sub(v).sub(c.p).normalize(),e.copy(b.p).sub(c.p).normalize()))}}
+// 坐著或靠著時整個上身繞髖往後倒 a（a<0 往前），手掌不動
+export function rock(P,a){const H=hands(P),o=P[B.thighL].p.clone().add(P[B.thighR].p).multiplyScalar(.5);spin(P,[B.pelvis,...TRUNK,...ARMS],o,new T.Quaternion().setFromAxisAngle(X,-a));['L','R'].forEach((s,i)=>reach(P,s,...H[i]))}
+
+// ---------- 膝蓋
+// 膝蓋內夾：髖和腳踝不動，膝蓋繞著「髖到腳踝」這條線往身體中間轉 a；骨頭長度不變
+export function knees(P,a,S='LR'){const m=P[B.thighR].p.clone().sub(P[B.thighL].p);
+  for(const s of S){const[h,p,k,f]=LEG(s),u=P[f].p.clone().sub(P[h].p).normalize(),g=Math.sign(e.copy(u).cross(d.copy(P[k].p).sub(P[h].p)).dot(m))*(s==='L'?1:-1);spin(P,[h,p,k],P[h].p.clone(),new T.Quaternion().setFromAxisAngle(u,a*g))}}
+// 髖到 H、腳踝到 A，膝蓋自己重算（A0：腳踝原本的位置）
+const legTo=(P,s,H,A,A0)=>{const[h,p,k]=LEG(s).map(i=>P[i]),H0=h.p.clone(),K0=k.p.clone(),l1=H0.distanceTo(K0),l2=K0.distanceTo(A0),u=A.clone().sub(H),n=Math.min(u.length(),(l1+l2)*.9995);u.normalize();
+  const c=(l1*l1-l2*l2+n*n)/(2*n),hh=Math.sqrt(Math.max(0,l1*l1-c*c)),po=K0.clone().sub(H0);po.addScaledVector(u,-po.dot(u)).normalize();const K=H.clone().addScaledVector(u,c).addScaledVector(po,hh);
+  q.setFromUnitVectors(d.copy(K0).sub(H0).normalize(),e.copy(K).sub(H).normalize());h.q.premultiply(q);p.q.premultiply(q);p.p.sub(K0).applyQuaternion(q).add(K);
+  q.setFromUnitVectors(d.copy(A0).sub(K0).normalize(),e.copy(A).sub(K).normalize());k.q.premultiply(q);h.p.copy(H);k.p.copy(K)};
+// 腳跟離地 a：腳繞著前腳掌轉，膝蓋跟著彎
+export function heel(P,s,a){const[h,,,f,t]=LEG(s),A0=P[f].p.clone();spin(P,[f],P[t].p.clone(),new T.Quaternion().setFromAxisAngle(X,a));legTo(P,s,P[h].p.clone(),P[f].p.clone(),A0)}
+// 只彎膝蓋：大腿不動，小腿繞膝蓋轉 a
+export const flex=(P,s,a)=>{const[,,k,f,t]=LEG(s);spin(P,[k,f,t],P[k].p.clone(),new T.Quaternion().setFromAxisAngle(X,a))};
+// 單腳站（s 是站著的腳）：屁股往外頂 a，骨盆另一側往下掉 b；另一隻腳踩在大腿上，跟著大腿走，上身保持直立
+export function lean(P,s,a,b){const o=s==='L'?'R':'L',g=s==='L'?1:-1,Z=new T.Vector3(0,0,1),[h,p,k,f]=LEG(s),[h2,,,f2,t2]=LEG(o),h0=P[h].p.clone(),r=new T.Quaternion().setFromAxisAngle(Z,-a*g),r2=new T.Quaternion().setFromAxisAngle(Z,b*g);
+  const A0=P[f2].p.clone(),foot=P[f].p.clone();spin(P,[h,p,k,f2,t2],foot,r);const v=P[h].p.clone().sub(h0),pe=P[B.pelvis],H2=P[h2].p.clone().add(v).sub(P[h].p).applyQuaternion(r2).add(P[h].p),t0=P[B.thorax].p.clone(),j=pe.p.clone().lerp(t0,.5);
+  const w=j.clone().add(v).sub(P[h].p).applyQuaternion(r2).add(P[h].p).sub(j);pe.p.add(v);spin(P,[B.pelvis],P[h].p.clone(),r2);[...TRUNK,...ARMS].forEach(i=>P[i].p.add(w));legTo(P,o,H2,P[f2].p.clone(),A0)}

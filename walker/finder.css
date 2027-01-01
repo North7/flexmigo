@@ -26,8 +26,8 @@
 #fd .say{font-size:18px;line-height:1.45;color:var(--ink);font-weight:500;min-height:27px}#fd .nv{display:flex;gap:10px;align-items:center}#fd .nv .pill{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}#fd .nv .pp{width:50px;height:50px}
 #fd .in>*{animation:fup .45s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--n,0)*45ms)}@keyframes fup{from{opacity:0;transform:translateY(12px)}}
 /* 手機上清單放不下人：人和圈淡掉 */
-body.finder>canvas{transition:opacity .35s}.fsolo>canvas,.fsolo #fring.on{opacity:0}
-/* 身體上的點和腰的圈 */
+body.finder>canvas{transition:opacity .35s}.fsolo>canvas,.fsolo .fring.on{opacity:0}
+/* 身體上的點和部位的圈 */
 #fdots{position:fixed;inset:0;z-index:3;pointer-events:none}#fdots button{position:absolute;left:0;top:0;pointer-events:auto;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;transition:opacity .3s}#fdots button::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 3px var(--bg)}#fdots span{position:absolute;left:36px;white-space:nowrap;padding:7px 14px;border-radius:99px;background:var(--hot);color:var(--onhot);font-size:16px;font-weight:700}#fdots.off button,#fdots .hid{opacity:0;pointer-events:none}#fdots.off{visibility:hidden}
-#fring{position:fixed;left:0;top:0;z-index:3;pointer-events:none;width:108px;height:108px;margin:-54px 0 0 -54px;overflow:visible;opacity:0;transition:opacity .35s}#fring circle{fill:none;stroke:var(--hot);stroke-width:3.5;transition:stroke .3s,stroke-width .3s}#fring.ok circle{stroke:var(--ink);stroke-width:2}#fring.on{opacity:1}
+.fring{position:fixed;left:0;top:0;z-index:3;pointer-events:none;width:108px;height:108px;margin:-54px 0 0 -54px;overflow:visible;opacity:0;transition:opacity .35s}.fring circle{fill:none;stroke:var(--hot);stroke-width:3.5;transition:stroke .3s,stroke-width .3s}.fring.ok circle{stroke:var(--ink);stroke-width:2}.fring.on{opacity:1}
 @media(min-width:761px){#fd{left:auto;right:36px;bottom:36px;width:400px;max-height:calc(100dvh - 86px)}#fd .in{padding:22px 22px 20px}#fd .th{height:72px}}
