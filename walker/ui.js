@@ -116,8 +116,10 @@ let detOn=false,dd=null;
 const choose=(i,s)=>{FX.pick(i,s??FX.side);openDet()};
 // what lies below the edge of the card: the next heading out of sight, if there is one
 const below=()=>{const e=$('det'),y=e.getBoundingClientRect().bottom-60;return[...e.querySelectorAll('h5')].find(h=>h.getBoundingClientRect().top>y)};
-const moreTick=()=>{const e=$('det'),b=$('dmo');if(!b)return;const o=e.scrollHeight-e.clientHeight-e.scrollTop>24,t=o&&below();e.classList.toggle('mo',o);if(o)b.querySelector('span').textContent=t?t.textContent:'往下還有'};$('det').onscroll=moreTick;
-function openDet(){detOn=true;drawDet();place();$('det').classList.add('on');paintTools();later()}
+const moreTick=()=>{const e=$('det'),b=$('dmo');if(!b)return;e.classList.toggle('sc',e.scrollTop>6);const o=e.scrollHeight-e.clientHeight-e.scrollTop>24,t=o&&below();e.classList.toggle('mo',o);if(o)b.querySelector('span').textContent=t?t.textContent:'往下還有'};$('det').onscroll=moreTick;
+function openDet(){const o=detOn;detOn=true;drawDet();if(!o){$('det').scrollTop=0;moreTick()}place();$('det').classList.add('on');paintTools();later()}
+// on a phone the card is put away by pulling its top edge down, like any sheet there
+function pullDown(h){h.onpointerdown=e=>{if(!mob()||e.target.closest('button'))return;const c=$('det'),y0=e.clientY,t0=e.timeStamp;let d=0;h.setPointerCapture(e.pointerId);c.classList.add('drag');h.onpointermove=v=>{d=Math.max(0,v.clientY-y0);c.style.transform=`translateY(${d}px)`};h.onpointerup=h.onpointercancel=v=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;c.classList.remove('drag');c.style.transform='';if(v.type==='pointerup'&&(d>90||d>24&&d/(v.timeStamp-t0)>.5))closeDet()}}}
 function closeDet(){if(!detOn)return;detOn=false;$('det').classList.remove('on');later()}
 function drawDet(){const g=G[FX.sel],m=FX.mode,d=FX.dat(g,m),k=FX.amp(d),two=m.two||m.solo,L=FX.find([g.key]),n=L.filter(x=>x.t<3).length,[z1,z2]=g.zh.split('（'),ax=axOf(m);let o=L.slice(0,5);const me=L.find(x=>x.m===m);if(me&&!o.includes(me))o=[...o.slice(0,4),me];const Y=FX.strOf([g.key]).filter(x=>x.m!==m).slice(0,4);
   const E=d?.st,kind=!d?'':E?(d.so?SECN[E.t-3]+'，照骨架算，只分主要和次要':'一段被拉長，另一段出力'):d.na?'推算不準，不給大小':d.lv?(d.inf?'依相近動作和解剖推論，只有等級':'力學推算，只分等級'):k==='pct'?(d.nb?'依旁邊肌肉的實測推估，當參考':d.calc?'力學推算':d.near?'相近動作的實測，當參考':'實測，佔全力的比例')+(d.est&&!d.calc?' · 時機是推估':''):k==='tiny'?(d.calc?'推算幾乎不出力':'遠低於 20%'):'只知道什麼時候用力';
@@ -127,8 +129,8 @@ ${o.length>1||(o.length&&!me)?`<h5>${me||!E?'同一塊肌肉，換個動作':'�
 ${Y.length?`<h5>${E?'也拉伸這塊的動作':'拉伸這塊的動作'}</h5>${Y.map(x=>`<button class="cr" data-v="${x.m.id}"><span>${x.m.zh}</span><u><i style="width:${x.t===1?100:50}%;background:var(--str)"></i></u><em>${x.t===1?'主要':'一起'}</em></button>`).join('')}`:''}
 ${L.length?`<button class="cta" id="dmore">${n?'練這塊的':'用到這塊的'} ${n||L.length} 個動作${IC.right}</button>`:''}<div id="dmo"><button tabindex="-1" aria-hidden="true"><span></span>${IC.chev}</button></div>`;
   $('dmo').firstChild.onclick=()=>{const e=$('det'),h=below();e.scrollTo({top:h?h.offsetTop-e.clientHeight*.3:e.scrollHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};moreTick();
-  dd={g,m,d,k,r:d&&(d.so?{d:E,k:'str'}:{d,k}),y:E&&{d:E,k:'str'},b:$('dv').firstElementChild,tx:''};if(two)seg($('dside'),FX.side,v=>{FX.pick(FX.sel,+v)});$('dx').onclick=closeDet;if($('dmore'))$('dmore').onclick=()=>openLib(g.key);
-  $('det').querySelectorAll('.cr').forEach(b=>b.onclick=()=>{FX.jump(b.dataset.v,g.key);title()});curve();
+  dd={g,m,d,k,r:d&&(d.so?{d:E,k:'str'}:{d,k}),y:E&&{d:E,k:'str'},b:$('dv').firstElementChild,tx:''};if(two)seg($('dside'),FX.side,v=>{FX.pick(FX.sel,+v)});$('dx').onclick=closeDet;pullDown($('det').firstChild);if($('dmore'))$('dmore').onclick=()=>openLib(g.key);
+  $('det').querySelectorAll('.cr').forEach(b=>b.onclick=()=>{FX.jump(b.dataset.v,g.key);title();if(mob())closeDet()});curve();
   const svg=$('dc'),sc=e=>{const r=svg.getBoundingClientRect();FX.seek(mod(clamp((e.clientX-r.left)/r.width,0,.9999)-(m.two&&FX.side?.5:0)))};svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);FX.hold(true);sc(e);svg.onpointermove=sc};svg.onpointerup=svg.onpointercancel=()=>{svg.onpointermove=null;FX.hold(false)}}
 const NS='http://www.w3.org/2000/svg';
 function curve(){const svg=$('dc');if(!svg||!dd)return;const W=svg.clientWidth,H=svg.clientHeight,{d,k,m}=dd;if(!W)return;svg.replaceChildren();const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);svg.append(e);return e};
