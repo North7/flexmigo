@@ -114,6 +114,9 @@ function orbit(dt){if(pts.size||FX.flying){orb.go=FX.flying?null:orb.go;return}
 // ---------- one muscle: its number now, its curve over the repetition, where the number comes from, and where else it works
 let detOn=false,dd=null;
 const choose=(i,s)=>{FX.pick(i,s??FX.side);openDet()};
+// what lies below the edge of the card: the next heading out of sight, if there is one
+const below=()=>{const e=$('det'),y=e.getBoundingClientRect().bottom-60;return[...e.querySelectorAll('h5')].find(h=>h.getBoundingClientRect().top>y)};
+const moreTick=()=>{const e=$('det'),b=$('dmo');if(!b)return;const o=e.scrollHeight-e.clientHeight-e.scrollTop>24,t=o&&below();e.classList.toggle('mo',o);if(o)b.querySelector('span').textContent=t?t.textContent:'往下還有'};$('det').onscroll=moreTick;
 function openDet(){detOn=true;drawDet();place();$('det').classList.add('on');paintTools();later()}
 function closeDet(){if(!detOn)return;detOn=false;$('det').classList.remove('on');later()}
 function drawDet(){const g=G[FX.sel],m=FX.mode,d=FX.dat(g,m),k=FX.amp(d),two=m.two||m.solo,L=FX.find([g.key]),n=L.filter(x=>x.t<3).length,[z1,z2]=g.zh.split('（'),ax=axOf(m);let o=L.slice(0,5);const me=L.find(x=>x.m===m);if(me&&!o.includes(me))o=[...o.slice(0,4),me];const Y=FX.strOf([g.key]).filter(x=>x.m!==m).slice(0,4);
@@ -122,7 +125,8 @@ function drawDet(){const g=G[FX.sel],m=FX.mode,d=FX.dat(g,m),k=FX.amp(d),two=m.t
 <div id="dv"><b></b><span>${two?'':(m.side||'兩側一起')+' · '}${kind}</span></div><svg id="dc" role="slider" tabindex="0" aria-label="${m.zh}一次的進度"></svg><div id="dax">${ax.map(x=>`<span>${x}</span>`).join('')}</div><div id="dwhy">${FX.srcText(d,m)}</div>
 ${o.length>1||(o.length&&!me)?`<h5>${me||!E?'同一塊肌肉，換個動作':'練這塊的動作'}</h5>${o.map(x=>`<button class="cr${x.m===m?' me':''}" data-v="${x.m.id}"><span>${x.m.zh}</span><u><i style="width:${x.v?Math.min(100,x.v):0}%;background:${ramp(x.v)}"></i></u><em>${x.v?x.v+'%':SECN[x.t]}</em></button>`).join('')}`:''}
 ${Y.length?`<h5>${E?'也拉伸這塊的動作':'拉伸這塊的動作'}</h5>${Y.map(x=>`<button class="cr" data-v="${x.m.id}"><span>${x.m.zh}</span><u><i style="width:${x.t===1?100:50}%;background:var(--str)"></i></u><em>${x.t===1?'主要':'一起'}</em></button>`).join('')}`:''}
-${L.length?`<button class="cta" id="dmore">${n?'練這塊的':'用到這塊的'} ${n||L.length} 個動作${IC.right}</button>`:''}`;
+${L.length?`<button class="cta" id="dmore">${n?'練這塊的':'用到這塊的'} ${n||L.length} 個動作${IC.right}</button>`:''}<div id="dmo"><button tabindex="-1" aria-hidden="true"><span></span>${IC.chev}</button></div>`;
+  $('dmo').firstChild.onclick=()=>{const e=$('det'),h=below();e.scrollTo({top:h?h.offsetTop-e.clientHeight*.3:e.scrollHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};moreTick();
   dd={g,m,d,k,r:d&&(d.so?{d:E,k:'str'}:{d,k}),y:E&&{d:E,k:'str'},b:$('dv').firstElementChild,tx:''};if(two)seg($('dside'),FX.side,v=>{FX.pick(FX.sel,+v)});$('dx').onclick=closeDet;if($('dmore'))$('dmore').onclick=()=>openLib(g.key);
   $('det').querySelectorAll('.cr').forEach(b=>b.onclick=()=>{FX.jump(b.dataset.v,g.key);title()});curve();
   const svg=$('dc'),sc=e=>{const r=svg.getBoundingClientRect();FX.seek(mod(clamp((e.clientX-r.left)/r.width,0,.9999)-(m.two&&FX.side?.5:0)))};svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);FX.hold(true);sc(e);svg.onpointermove=sc};svg.onpointerup=svg.onpointercancel=()=>{svg.onpointermove=null;FX.hold(false)}}
@@ -194,7 +198,7 @@ $('dh').innerHTML=`<h3>肌肉出力</h3><small id="dn"></small><div class="seg" 
 seg($('dvw'),dview,v=>{dview=v;B.classList.toggle('tl',v==='all');try{localStorage.fxData=v}catch{}later();setTimeout(later,560)});
 // the figure sits in the middle of whatever the layout leaves free
 window.FXbox=()=>{if(FX.guest)return FX.guest.box();const r=$('stage').getBoundingClientRect();let x=r.left,w=r.width,top=r.top+18,bot=r.bottom-48;if(mob())w-=44;w=Math.max(220,w);bot=Math.max(top+200,bot);return{x,w,top,h:bot-top,bot}};
-let lt=0;const later=()=>{clearTimeout(lt);lt=setTimeout(()=>{place();FX.refit();curve()},30)};
+let lt=0;const later=()=>{clearTimeout(lt);lt=setTimeout(()=>{place();FX.refit();curve();moreTick()},30)};
 addEventListener('keydown',e=>{if(FX.guest)return;if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeLib();return}if(e.key===' '&&!e.target.closest('button')){e.preventDefault();FX.toggle()}else if(e.key==='Escape'){closeLib();closeDet();pop(false);src(false)}else if(e.key==='/'){e.preventDefault();openLib()}});
 addEventListener('resize',()=>{B.classList.toggle('shut',mob()&&B.classList.contains('shut'));later()});
 
