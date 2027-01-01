@@ -1,11 +1,11 @@
 // 從身體找動作：每個部位一張表，要加部位就在這裡加一張。流程和畫面在 finder.js，怎麼把姿勢改成錯的在 finder-pose.js。
-// 一張表：dot 身體上的點和 ring 圈的位置（掛在哪根骨頭、靜止時的座標，z 的正負是它在正面還是背面），any 從哪一面看動作都畫圈；cam 清單頁的鏡頭 [高度,方向,高,寬]；set 一整套；num 小圖下面那行；
+// 一張表：dot 身體上的點和 ring 圈的位置（掛在哪根骨頭、靜止時的座標，z 的正負是它在正面還是背面），any 從哪一面看動作都畫圈，both 從哪一面點身體都算，hit 多算進來的點；cam 清單頁的鏡頭 [高度,方向,高,寬]；set 一整套；num 小圖下面那行；
 // ask 兩頁警訊題（er 急診、now 今天看醫生、doc 先看醫生）；M 每個動作在這個部位看的錯法。同一個動作在不同部位可以看不同的錯
-import{lumbar,hips,swing,arch,kneel,shrug,sink,rock,knees,heel,flex,lean,roll}from './finder-pose.js';
+import{lumbar,hips,swing,arch,kneel,shrug,sink,rock,knees,heel,flex,lean,roll,tip,toes}from './finder-pose.js';
 const FX=window.FX,{T}=FX,V=(x,y,z)=>new T.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 export const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const NHS2=A('https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-for-adults-aged-19-to-64/','NHS'),hs=u=>'https://www.nhs.uk/'+u;
-// 每個動作：key 最看得清楚的時刻；env 一次動作裡哪一段錯得最多；bad 怎麼錯；no／ok 一句話；src 這個錯法的出處；lo 只做前面這一段（蹲淺）；其餘是鏡頭
+// 每個動作：key 最看得清楚的時刻；env 一次動作裡哪一段錯得最多；bad 怎麼錯；no／ok 一句話；src 這個錯法的出處；lo 只做前面這一段（蹲淺）；half [上去,下來] 錯的樣子是只做到一半，兩個數字是一半高度的時刻，器材也跟著；其餘是鏡頭
 // 出處的細節在 research/健身動作標準要點.md、research/拉伸標準要點.md、research/瑜伽標準要點.md
 const NASM='https://www.nasm.org/resource-center/exercise-library/',ACE='https://www.acefitness.org/resources/everyone/exercise-library/',NSCA=['NSCA','https://wiu.edu/coehs/healthwellness/documents/exercise_science/lift.pdf'];
 const up=t=>sm(.1,.42,t)*(1-sm(.58,.9,t)),low=t=>sm(.16,.46,t)*(1-sm(.54,.84,t));
@@ -34,6 +34,28 @@ export const PARTS=[
  latraise:{key:.5,env:up,bad(P,k){shrug(P,.5*k)},no:'手抬起來時，肩膀也聳上去',ok:'肩膀放低，手抬到肩膀高就停',src:['ACE',ACE+'26/lateral-raise/'],az:.25,el:.05,w:1.75,h:1.1,y:1.3},
  revfly:{key:.5,env:()=>1,bad(P,k){lumbar(P,-.42*k)},no:'背拱起來，重量跑到腰',ok:'背打直不動，手往兩側打開',src:['ACE',ACE+'34/incline-reverse-fly/'],az:1.35,el:.1,w:1.6,h:1.6,y:.85},
  shrug:{key:.36,env:()=>1,bad(P,k,t){shrug(P,0,.5*k*Math.sin(2*Math.PI*t))},no:'肩膀往前繞圈',ok:'直直往上提，直直放下',src:['ACE',ACE+'75/standing-shrug/'],az:1.2,el:.1,w:1.1,h:1.1,y:1.25}}},
+// ==================== 肩膀：會痠只留輕的側躺外旋，加一個輕的划船（在家是反向飛鳥）；不推過頭、不拉門框
+{name:'肩膀',both:1,days:'fxShoulderDays',dot:['humL',.205,1.38,.05],ring:id=>(/siderot|doorway/.test(id)?'L':'LR').split('').map(s=>['hum'+s,s==='L'?.205:-.205,1.38,.02]),any:1,rad:.12,cam:[1.22,-.42,1.1,.6],
+ set:(home,sore)=>sore?[['練穩',['siderot']],['練強',[home?'revfly':'row']]]:[['鬆開',['doorway']],['練穩',['siderot','plank']],['練強',home?['pushup','latraise']:['row','facepull','latraise','ohp']]],
+ num:id=>id==='doorway'?str('拉長胸口'):id==='siderot'?pct(id,'inf','肩後深層'):id==='plank'?pct(id,'sa','前鋸'):/row|facepull|revfly/.test(id)?pct(id,'dp','肩後'):id==='latraise'?pct(id,'dm','肩側'):pct(id,'da','肩前'),
+ sub:sore=>sore?'今天拿最輕的，不推過頭':'',
+ foot:(home,sore)=>sore?'做的時候不該痛；痛就停，去看醫生。':home?'在家這組要一對啞鈴。':'練強每週至少 2 天。',
+ askT:'肩膀痠的同時，有這些嗎？',
+ ask:[[['胸口痛，傳到手臂、脖子或下巴','er'],['突然很痛，或痛得很厲害','now'],['手臂動不了','now'],['肩膀變形，或很腫','now'],['手臂一直發麻，或沒感覺','now']],
+  [['跌倒或受傷後開始痛','now'],['手臂摸起來很燙，或很冰','now'],['兩邊肩膀都很痛','now'],['發燒，整個人不舒服','now'],['痛了兩週沒好，或越來越痛','doc']]],
+ er:'馬上打 119，別自己開車。',
+ nhs:'英國 NHS '+[['symptoms/shoulder-pain/','肩膀痛'],['conditions/heart-attack/symptoms/','心臟病發']].map(x=>A(hs(x[0]),x[1])).join('、'),
+ why:`<p>數字是肌肉出力佔全力多少，不是肩關節受的壓力。「肩前、肩側、肩後」是三角肌的三段，「肩後深層」是棘下肌和小圓肌，「前鋸」是把肩胛骨貼住胸廓的肌肉。沒有實測的只寫等級。</p><p>每週至少練強 2 天：${NHS2}。</p><p>肩膀旋轉肌痛的人做有阻力的運動，疼痛和活動平均好 15 分（滿分 100），但證據品質低，研究的人說實際幫助還不確定；沒有阻力的運動看不出效果：${A('https://pubmed.ncbi.nlm.nih.gov/32571081/','7 個試驗、468 人')}。</p><p>會痠時不用重的器材，照的是 NHS 肩膀痛頁。留下的外旋、划船、反向飛鳥，和${A('https://www.orthoinfo.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/','美國骨科醫學會的肩膀課表')}是同一類動作；那份課表要在醫生指導下做，也寫明做的時候不該痛。拿掉門框拉伸、棒式和推過頭，是我們排的。</p>`,
+ M:{
+ doorway:{key:.5,env:t=>sm(.1,.35,t)*(1-sm(.7,.92,t)),dim:.5,bad(P,k){shrug(P,.34*k,0,1)},no:'肩膀聳起來，擠在耳朵旁',ok:'肩膀放低，胸口往前送',src:['Harvard Health','https://www.harvardhealth.org/staying-healthy/4-stretches-to-keep-your-shoulders-in-shape'],az:.5,el:.05,w:1.1,h:1.1,y:1.25},
+ siderot:{key:.45,env:t=>sm(.06,.4,t)*(1-sm(.56,.92,t)),bad(P,k){tip(P,.7*k)},no:'抬的時候，身體往後倒',ok:'手肘貼著身體，只有前臂往上轉',src:['美國骨科醫學會','https://www.orthoinfo.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/'],az:2.45,el:.3,w:2,h:.9,y:.3},
+ plank:{key:.5,env:()=>1,bad(P,k){sink(P,.36*k)},no:'肩膀擠到耳朵旁，脖子縮起來',ok:'肩膀在手肘正上方，離耳朵遠遠的',src:['ACE',ACE+'32/front-plank/'],az:1.5,el:.1,w:1.5,z:1.15},
+ row:{key:.5,env:up,bad(P,k){rock(P,.42*k)},no:'身體往後倒，用體重在拉',ok:'身體坐直不晃，手肘往後拉',src:NSCA,az:1.5,el:.08,w:2.2,h:1.6,y:.75,z:.12},
+ facepull:{key:.5,env:up,bad(P,k){shrug(P,.46*k,0,1)},no:'拉的時候聳肩，脖子在用力',ok:'肩膀往後往下，再把繩子拉向臉',src:['NASM',NASM+'face-pull'],az:2.75,el:.06,w:1.2,h:1.1,y:1.3,z:-.15},
+ latraise:{key:.5,env:up,bad(P,k){shrug(P,.5*k)},no:'手抬起來時，肩膀也聳上去',ok:'肩膀放低，手抬到肩膀高就停',src:['ACE',ACE+'26/lateral-raise/'],az:.25,el:.05,w:1.75,h:1.1,y:1.3},
+ ohp:{key:.5,env:up,bad(P,k){hips(P,V(0,-.005*k,.075*k));arch(P,.2*k,1)},no:'推上去時，腰往後折',ok:'身體站直，槓推到頭的正上方',src:['ACE',ACE+'45/seated-overhead-press/'],az:1.45,el:.05,w:1.7,h:2.5,y:1.14},
+ pushup:{key:.45,env:()=>1,bad(P,k){hips(P,V(0,-.12*k,0))},no:'腰塌下去，身體沒成一直線',ok:'頭到腳一直線，屁股不塌也不翹',src:['ACE',ACE+'41/push-up/'],az:1.5,el:.1,w:2.15,z:.78},
+ revfly:{key:.5,env:()=>1,bad(P,k){lumbar(P,-.42*k)},no:'背拱起來，重量跑到腰',ok:'背打直不動，手往兩側打開',src:['ACE',ACE+'34/incline-reverse-fly/'],az:1.35,el:.1,w:1.6,h:1.6,y:.85}}},
 // ==================== 腰：會痠，背蹲換腿推、傳統硬舉換橋式（下背出力小很多）。在家都是徒手，會痠不痠同一組
 {name:'腰',days:'fxBackDays',dot:['thorax',0,1.06,-.11],ring:()=>[['thorax',0,1.06,-.06]],rad:.18,cam:[1.06,2.72,1.48,.6],
  set:(home,sore)=>[['鬆開',['catcow','cobra','child']],['練穩',['birddog','deadbug']],['練強',home?['lunge','bridge','sideplank']:sore?['press','bridge']:['bsquat','deadlift','rdl','backext']]],
@@ -84,7 +106,7 @@ export const PARTS=[
  bridge:{key:.5,env:t=>sm(.1,.45,t)*(1-sm(.6,.9,t)),bad(P,k){hips(P,V(0,-.14*k,0))},no:'屁股抬不夠高，臀沒用到力',ok:'抬到肩、髖、膝成一直線',src:['NASM',NASM+'floor-bridge'],az:1.45,el:.1,w:1.75,z:-.62},
  squat:{key:.29,lo:.29,env:t=>sm(.04,.26,t),bad(P,k){knees(P,.4*k)},no:'膝蓋往內夾',ok:'膝蓋對準腳尖，蹲淺一點就站起來',src:['Stronger by Science','https://www.strongerbyscience.com/how-to-squat/'],az:.3,el:.06,w:1.4,h:1.95}}},
 // ==================== 膝蓋：會痠，蹲淺一點，多練臀和髖外側；股四頭肌還是要練
-{name:'膝蓋',days:'fxKneeDays',dot:['shankL',.072,.47,.05],ring:id=>(/splitsquat|tree|calfwall|hamstring|quadstand/.test(id)?'L':'LR').split('').map(s=>['shank'+s,s==='L'?.072:-.072,.475,.03]),any:1,rad:.11,cam:[.62,-.42,1.2,.6],
+{name:'膝蓋',both:1,days:'fxKneeDays',dot:['shankL',.072,.47,.05],ring:id=>(/splitsquat|tree|calfwall|hamstring|quadstand/.test(id)?'L':'LR').split('').map(s=>['shank'+s,s==='L'?.072:-.072,.475,.03]),any:1,rad:.11,cam:[.88,-.42,1.95,.6],
  set:(home,sore)=>[['鬆開',['calfwall','hamstring','quadstand']],['練穩',['tree','sideplank']],['練強',home?sore?['bridge']:['splitsquat','bridge']:sore?['press','hipabd']:['bsquat','splitsquat','hipabd']]],
  num:id=>({calfwall:str('拉長小腿'),hamstring:str('拉長腿後'),quadstand:str('拉長腿前'),press:'放到一半'})[id]||(/sideplank|hipabd/.test(id)?pct(id,'gm','臀側'):id==='bridge'?pct(id,'gx','臀'):pct(id,'vl','腿前')),
  foot:(home,sore)=>sore?'更痛就停，去看醫生。':home?'後腳放在不會滑的椅子上。':'練強每週至少 2 天。',
@@ -104,4 +126,22 @@ export const PARTS=[
  splitsquat:{key:.5,env:low,bad(P,k){knees(P,.34*k,'L')},no:'前腳的膝蓋往內夾',ok:'膝蓋對準腳尖，直直往下',src:['NASM',NASM+'bulgarian-split-squat'],az:.2,el:.08,w:1.4,h:1.95,y:.72},
  press:{key:.27,lo:.27,env:t=>sm(.04,.24,t),bad(P,k){knees(P,.5*k)},no:'膝蓋往內夾',ok:'膝蓋對準腳尖，放到一半就推回去',src:NSCA,az:2.75,el:.55,w:1.85,z:-.2},
  hipabd:{key:.5,env:up,bad(P,k){rock(P,-.4*k)},no:'身體跟著往前晃，借力推開',ok:'背貼著椅墊，只有膝蓋往外推',src:['PureGym','https://www.puregym.com/exercises/legs/inner-outer-thigh/seated-hip-abduction/'],az:.7,el:.12,w:1.4,h:1.5,y:.7},
- bridge:{key:.5,env:t=>sm(.1,.45,t)*(1-sm(.6,.9,t)),bad(P,k){hips(P,V(0,-.14*k,0))},no:'屁股抬不夠高，臀沒用到力',ok:'抬到肩、髖、膝成一直線',src:['NASM',NASM+'floor-bridge'],az:1.45,el:.1,w:1.75,z:-.62}}}];
+ bridge:{key:.5,env:t=>sm(.1,.45,t)*(1-sm(.6,.9,t)),bad(P,k){hips(P,V(0,-.14*k,0))},no:'屁股抬不夠高，臀沒用到力',ok:'抬到肩、髖、膝成一直線',src:['NASM',NASM+'floor-bridge'],az:1.45,el:.1,w:1.75,z:-.62}}},
+// ==================== 小腿（和腳踝）：會痠只留兩個拉伸和徒手提踵；不單腳站、不加重量
+{name:'小腿',both:1,hit:[['footL',.071,.066,0],['footR',-.071,.066,0]],days:'fxCalfDays',dot:['shankL',.072,.33,-.07],ring:id=>id==='plantar'?[['footL',.085,.03,.05]]:(/tree|calfwall/.test(id)?'L':'LR').split('').map(s=>['shank'+s,s==='L'?.072:-.072,.31,-.05]),any:1,rad:.12,cam:[.88,2.72,1.95,.6],
+ set:(home,sore)=>[['鬆開',['calfwall','plantar']],...(sore?[]:[['練穩',['tree']]]),['練強',home||sore?['calf']:['calf','seatcalf']]],
+ num:id=>({calfwall:str('拉長小腿'),plantar:str('拉長足底'),tree:'練平衡'})[id]||(id==='calf'?pct(id,'gas','小腿肚'):pct(id,'sol','比目魚')),
+ sub:sore=>sore?'今天不加重量，不單腳站':'',
+ foot:(home,sore)=>sore?'做的時候不該痛；痛就停，去看醫生。今天別走太久、站太久。':home?'提踵在樓梯口做，手扶著牆或扶手。':'練強每週至少 2 天。',
+ askT:'小腿或腳踝痠的同時，有這些嗎？',
+ ask:[[['腿又腫又痛，還會喘或胸口痛','er'],['受傷時聽到斷掉的聲音','er'],['腳踝變形，或角度很怪','er'],['受傷後腳發麻，或皮膚發青、發冷','er'],['單邊小腿抽痛、腫起來','now']],
+  [['很痛，或痛到頭暈想吐','now'],['不能走，或不能踮腳','now'],['發燒，整個人忽冷忽熱','now'],['腳發麻，或沒感覺','doc'],['有糖尿病，腳也在痛','doc'],['痛了兩週沒好，或一直復發','doc']]],
+ er:'別自己開車。會喘或胸口痛，馬上打 119；其他請人載你。',
+ nhs:'英國 NHS '+[['symptoms/foot-pain/ankle-pain/','腳踝痛'],['symptoms/foot-pain/heel-pain/','腳跟痛'],['conditions/deep-vein-thrombosis-dvt/','腿部血栓'],['conditions/sprains-and-strains/','扭傷和拉傷']].map(x=>A(hs(x[0]),x[1])).join('、'),
+ why:`<p>數字是肌肉出力佔全力多少，不是腳踝受的壓力。「小腿肚」是腓腸肌，「比目魚」是它底下的比目魚肌。坐姿提踵沒有實測，只寫等級；「拉長」不寫數字。</p><p>每週至少練強 2 天，徒手也算：${NHS2}。</p><p>站著和坐著提踵各練 12 週，小腿肚是站著長得多，比目魚肌兩種差不多：${A('https://www.frontiersin.org/articles/10.3389/fphys.2023.1272106/full','14 人的研究')}。所以在家只做站姿也可以。</p><p>扭過腳踝的人做復健運動，7–12 個月內再扭傷的比較少；3–6 個月時還看不出差別：${A('https://pubmed.ncbi.nlm.nih.gov/30612980/','7 個試驗、1,417 人')}。做哪些動作最好，還沒有定論。</p><p>會痠時留下徒手提踵，參考${A('https://www.orthoinfo.org/en/recovery/foot-and-ankle-conditioning-program/','美國骨科醫學會的腳踝課表')}，那裡也寫明做的時候不該痛。別走太久、站太久，照的是 NHS 腳踝痛頁。拿掉樹式和坐姿提踵，是我們排的。</p>`,
+ M:{
+ calfwall:{key:.5,env:t=>sm(.1,.35,t)*(1-sm(.7,.92,t)),dim:.8,bad(P,k){heel(P,'L',.5*k)},no:'後腳跟離地，小腿沒拉到',ok:'後腳跟踩住地，膝蓋伸直',src:['英國皇家骨科醫院','https://roh.nhs.uk/services-information/foot-and-ankle/calf-stretching'],az:1.25,el:.06,w:1.6,h:1.95},
+ plantar:{key:.5,env:t=>sm(.1,.35,t)*(1-sm(.7,.92,t)),dim:.8,bad(P,k){toes(P,'L',k)},no:'只扳腳掌，腳趾沒往後彎',ok:'手抓腳趾根部，往小腿方向扳',src:['AAFP','https://www.aafp.org/pubs/afp/issues/2004/0215/p961.html'],az:-1.75,el:.12,w:.55,h:.5,y:.64,z:.36},
+ tree:{key:.5,env:t=>sm(.16,.34,t)*(1-sm(.66,.84,t)),bad(P,k){lean(P,'L',.13*k,.24*k)},no:'屁股往外頂，骨盆歪一邊',ok:'骨盆擺平，站直的腿踩穩',src:['Yoga Journal','https://www.yogajournal.com/poses/tree-pose-2/'],az:0,el:.05,w:1.3,h:2.05,y:.98},
+ calf:{key:.42,env:t=>sm(.04,.34,t)*(1-sm(.5,.9,t)),bad(P,k){hips(P,V(0,-.01*k,-.085*k));rock(P,-.5*k)},no:'彎腰頂屁股，借力上去',ok:'身體站直，只用小腿踮到最高',src:NSCA,az:1.5,el:.06,w:1.3,h:2,y:.95},
+ seatcalf:{key:.45,half:[.21,.726],env:()=>1,bad(){},no:'踮一半就放下來',ok:'腳跟放到最低，再踮到最高',src:['PureGym','https://puregym.com/exercises/legs/calf-exercises/seated-calf-raises'],az:1.5,el:.08,w:1.2,h:1,y:.42,z:.3}}}];

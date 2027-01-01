@@ -78,3 +78,12 @@ export function lean(P,s,a,b){const o=s==='L'?'R':'L',g=s==='L'?1:-1,Z=new T.Vec
 export function roll(P,s,a){const o=P[B['thigh'+(s==='L'?'R':'L')]].p.clone(),g=s==='L'?1:-1,Z=new T.Vector3(0,0,1),H=hands(P),pe=P[B.pelvis],p0=pe.p.clone();spin(P,[B.pelvis,...LEG(s)],o,new T.Quaternion().setFromAxisAngle(Z,a*g));
   const v=pe.p.clone().sub(p0).multiplyScalar(.5),c=P[B.thorax].p.clone(),hq=P[B.head].q.clone(),up=[...TRUNK,...ARMS];up.forEach(i=>P[i].p.add(v));spin(P,up,c.add(v),new T.Quaternion().setFromAxisAngle(Z,a*g*.3));P[B.head].q.copy(hq);
   ['L','R'].forEach((x,i)=>reach(P,x,...H[i]))}
+
+// ---------- 肩膀
+// 側躺時身體往後倒 a：骨盆、上身和手一起繞著身體的長軸翻，腳留在原地
+export function tip(P,a){const pe=P[B.pelvis],o=pe.p.clone(),u=P[B.thorax].p.clone().sub(o).normalize(),F=new T.Vector3(0,0,1).applyQuaternion(P[B.thorax].q),g=Math.sign(u.clone().cross(F).y)||1,r=new T.Quaternion().setFromAxisAngle(u,a*g);
+  const H=['L','R'].map(s=>P[B['thigh'+s]].p.clone().sub(o).applyQuaternion(r).add(o));spin(P,[B.pelvis,...TRUNK,...ARMS],o,r);['L','R'].forEach((s,i)=>{const A=P[B['foot'+s]].p.clone();legTo(P,s,H[i],A,A)})}
+
+// ---------- 小腿
+// 腳趾沒往後彎：腳趾繞著根部轉回去 a，扳著腳趾的那隻手跟著退到腳掌
+export function toes(P,s,a){const t=P[B['toe'+s]],f=P[B['foot'+s]],X1=new T.Vector3(1,0,0).applyQuaternion(f.q),h=P[B['hand'+s]],W=f.p.clone().sub(t.p).normalize().multiplyScalar(.06*a).add(h.p);spin(P,[B['toe'+s]],t.p.clone(),new T.Quaternion().setFromAxisAngle(X1,a));reach(P,s,W,h.q.clone())}

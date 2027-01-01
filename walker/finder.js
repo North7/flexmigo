@@ -8,7 +8,7 @@ const I=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,IC
  play:I('<path class="f" d="M8.5 5.8v12.4a.6.6 0 0 0 .9.5l9.8-6.2a.6.6 0 0 0 0-1L9.4 5.3a.6.6 0 0 0-.9.5z"/>'),pause:I('<path d="M9 6.5v11M15 6.5v11" stroke-width="2.6"/>'),turn:I('<path d="M4.5 12c0-2 3.4-3.6 7.5-3.6s7.5 1.6 7.5 3.6-3.4 3.6-7.5 3.6"/><path d="M14.5 12.9L11.8 15.6l2.7 2.7"/>')};
 
 // ---------- 現在是哪個部位（內容都在 finder-parts.js），今天痠不痠每個部位各記各的
-let PT=PARTS[1];PARTS.forEach(p=>p.sore=p.asked=false);
+let PT=PARTS[2];PARTS.forEach(p=>p.sore=p.asked=false);
 const SET=()=>PT.set(home,PT.sore),SEQ=()=>SET().flatMap(x=>x[1]);
 
 // ---------- 只存在這台裝置：練強的日子、上次選健身房還是在家
@@ -70,15 +70,18 @@ let tp=0,rest=0;   // rest：沒在做動作的畫面（人體、問題、清單
 function tick(){const m=cur&&PT.M[cur],now=performance.now(),dt=Math.min(.04,(now-tp)/1000);tp=now;U.uSel.value=-1;
   if(phase==='stand'&&FX.mode.id==='squat'&&settled()){FX.halt();FX.seek(0);phase=''}
   if(phase==='go'&&FX.mode.id===cur&&settled()){phase='run';FX.seek(0);if(!FX.playing)FX.toggle();FX.speed=Math.max(1,m.key*FX.mode.T/2.2)}
-  if(phase==='run'&&FX.phase>=m.key){FX.halt();FX.seek(m.key);phase='hold';FX.speed=1;tau=.5}
+  const end=m?.half&&bad?m.half[0]:m?.key;if(phase==='run'&&FX.phase>=end){FX.halt();FX.seek(end);phase='hold';FX.speed=1;tau=.5}
   // 蹲淺：只在前面這一段來回，不走到最低
   if(m?.lo&&phase==='free'&&FX.playing&&FX.mode.id===cur){tau+=dt/FX.mode.T;FX.seek(m.lo*(1-Math.cos(2*Math.PI*tau))/2)}
+  // 只做到一半：錯的時候停在一半的高度，播放時也只到一半；上去和下來各有自己的那一格，切換時不會繞過最高點
+  if(m?.half&&FX.mode.id===cur&&settled()){const h=m.half,w=cl(k);if(phase==='hold')FX.seek(m.key+(h[0]-m.key)*w);
+    else if(phase==='free'&&FX.playing){tau=(tau+dt/FX.mode.T)%1;const c=(1-Math.cos(2*Math.PI*tau))/2,q=tau<.5?h[0]*c:1-(1-h[1])*c;FX.seek(tau+(q-tau)*w)}}
   const g=cur&&bad?1:0;if(still){k=g;kv=0}else{kv+=((g-k)*120-kv*17)*dt;k+=kv*dt}
   rest=cl(rest+(st==='move'?-1:1)*(still?1:dt/.6));if(rest){const a=U.uAct.value;U.uGy.value=Math.max(U.uGy.value,rest);for(let i=2;i<a.length;i++)if(a[i]<0){if(rest>.5)a[i]=0}else if(a[i]<1.5)a[i]*=1-rest}
   // 沒拉到位，被拉長的顏色也要跟著淡
   if(m?.dim&&FX.mode.id===cur&&settled()){const f=1-m.dim*cl(k)*m.env(FX.phase),a=U.uAct.value;for(let i=2;i<a.length;i++)if(a[i]>=4)a[i]=4+(a[i]-4)*f}
   if(st==='home'){PARTS.forEach((p,i)=>{const[x,y]=at(p.dot),e=mk.children[i],f=face(p.dot),h=e.classList.contains('hid');e.style.transform=`translate(${x}px,${y}px)`;if(h?f>.09:f<.03){e.classList.toggle('hid',!h);e.tabIndex=h?0:-1}});
-    const hn=b.querySelector('.hint'),hid=PARTS.filter((p,i)=>mk.children[i].classList.contains('hid')),s='直接點身體'+(hid.length?`，${hid[0].dot[3]<0?'背面':'正面'}還有「${hid.map(p=>p.name).join('」「')}」`:'');if(hn.textContent!==s)hn.textContent=s}
+    const hn=b.querySelector('.hint'),hid=PARTS.filter((p,i)=>mk.children[i].classList.contains('hid')),s=(hid.length?'':'直接')+'點身體'+(hid.length?`，${hid[0].dot[3]<0?'背面':'正面'}還有${hid.map(p=>p.name).join('、')}`:'');if(hn.textContent!==s)hn.textContent=s}
   const rs=PT.ring(st==='move'?cur:'');ring.forEach((r,i)=>{const w=rs[i],f=w&&face(w),show=!!w&&(st==='move'?settled()&&FX.mode.id===cur&&phase!=='go'&&(PT.any||f>-.5):st!=='home'&&phase!=='stand'&&f>.1);r.classList.toggle('on',show);
     if(w){const[x,y]=at(w),u=innerHeight/2/Math.tan(cam.fov*Math.PI/360)/cam.position.distanceTo(ctl.target);r.style.transform=`translate(${x}px,${y}px) scale(${cl(PT.rad*u/54,.4,1.5).toFixed(3)})`;if(show&&st!=='move')r.classList.remove('ok')}});
   const pb=b.querySelector('[data-a=pp]');if(pb&&last!==FX.playing){last=FX.playing;pb.innerHTML=last?IC.pause:IC.play}}
@@ -87,14 +90,15 @@ function tick(){const m=cur&&PT.M[cur],now=performance.now(),dt=Math.min(.04,(no
 const pick=i=>{PT=PARTS[i];paint('sore');Promise.all(Object.keys(PT.M).map(id=>FX.load(mv[id]).catch(()=>{}))).then(()=>{if(on&&st==='list')paint('list',true)})};   // 清單要的數字；平常早就在背景載好了
 mk.onclick=e=>{const x=e.target.closest('button');if(x)pick(+x.dataset.i)};
 let dn=null;const cv=FX.R.domElement;cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
-cv.addEventListener('pointerup',e=>{if(!on||st!=='home'||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const n=PARTS.map((p,i)=>[mk.children[i].classList.contains('hid')?1e9:Math.min(...[p.dot,...p.ring('')].map(d=>{const[x,y]=at(d);return Math.hypot(x-e.clientX,y-e.clientY)})),i]).sort((a,b)=>a[0]-b[0])[0];if(n[0]<80)pick(n[1])});
+// both 的部位從背後也點得到，但看得到點的優先
+cv.addEventListener('pointerup',e=>{if(!on||st!=='home'||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const n=PARTS.map((p,i)=>[mk.children[i].classList.contains('hid')?(p.both?15:1e9):0,p,i]).map(([h,p,i])=>[h+Math.min(...[p.dot,...p.ring(''),...p.hit||[]].map(d=>{const[x,y]=at(d);return Math.hypot(x-e.clientX,y-e.clientY)})),i]).sort((a,b)=>a[0]-b[0])[0];if(n[0]<80)pick(n[1])});
 const plan=v=>{const o=SEQ().join();PT.sore=v;moved=st==='list'&&SEQ().join()!==o?' new':'';hist=['home'];paint('list',true);moved=''};
 b.onclick=e=>{const x=e.target.closest('button');if(!x)return;const{a,q,m,k:kk}=x.dataset;
   if(m)return open(m);if(kk!=null)return setBad(+kk);
   if(q){if(b.querySelector('.qs .on'))return;x.classList.add('on');const s=st;setTimeout(()=>{if(on&&st===s)paint(q)},260);return}
   if(a==='back'){const to=hist.pop();if(st==='move')stand();return paint(to,true)}
   if(a==='turn'){front=!mk.children[0].classList.contains('hid');return shot()}
-  if(a==='pp'){const lo=PT.M[cur]?.lo;if(lo&&phase==='run')tau=Math.acos(cl(1-2*FX.phase/lo,-1))/2/Math.PI;phase='free';return FX.toggle()}
+  if(a==='pp'){const lo=PT.M[cur]?.lo;if(lo&&phase==='run')tau=Math.acos(cl(1-2*FX.phase/lo,-1))/2/Math.PI;const h=PT.M[cur]?.half;if(h&&phase==='run')tau=bad?Math.acos(cl(1-2*FX.phase/h[0],-1))/2/Math.PI:FX.phase;phase='free';return FX.toggle()}
   if(a==='why')return paint('why');
   // 一整套永遠是同一頁；上一步直接回到人體
   if(a==='gym'||a==='house'){const v=a==='house';if(v===home)return;home=v;try{localStorage.fxBackHome=v?'1':'0'}catch{}moved=' new';paint('list',true);moved='';return}
