@@ -866,12 +866,18 @@ const legFrames=(P,h,o)=>{const H=P[h].p,K=P[h+2].p,F=P[h+3].p,u=l1_.copy(F).sub
   frameQ(l3_.copy(K).sub(H),z,lq).invert();o.th.copy(lq).multiply(P[h].q);o.pt.copy(lq).multiply(P[h+1].q);o.pp.copy(P[h+1].p).sub(K).applyQuaternion(lq);
   frameQ(l3_.copy(F).sub(K),z,lq).invert();o.sh.copy(lq).multiply(P[h+2].q);return o};
 // m: 0 = walking pose, 1 = squatting pose. Feet travel one after the other; knees follow by two-bone IK.
-function mix(A,Z,m,out,cv=0,k=1){const e=ease(m),L1=CR[5].distanceTo(CR[3]),L2=CR[6].distanceTo(CR[5]);for(let b=0;b<NB;b++)out[b].q.slerpQuaternions(A[b].q,Z[b].q,e);
-  const P=out[B.pelvis].p.lerpVectors(A[B.pelvis].p,Z[B.pelvis].p,e);
+// Between two low poses one foot waits while the other goes, and the waiting leg folded its knee into the floor. The hips rise and come down again in one smooth curve, high enough for the whole way; what little is left is put right frame by frame.
+const KNEE0=.062,TG0={L:new T.Vector3(),R:new T.Vector3()},LIFT={k:'',v:0,P:null},hump=m=>{const f=x=>{x=clamp(x/.4);return x*x*(3-2*x)};return f(m)*f(1-m)};   // KNEE0: height of a knee joint kneeling on the mat
+const liftOf=(A,Z)=>{const a=A[B.pelvis],z=Z[B.pelvis],k=[a.p,a.q,z.p,z.q,A[B.footL].p,A[B.footR].p,Z[B.footL].p,Z[B.footR].p].map(v=>v.toArray().map(x=>x.toFixed(3))).join()+first;if(k===LIFT.k)return LIFT.v;
+  const P=LIFT.P||=newPose();let v=0;for(let i=2;i<15;i++){const m=i/16;P[B.pelvis].q.slerpQuaternions(a.q,z.q,ease(m));v=Math.max(v,legPass(A,Z,m,P,0)/Math.max(hump(m),.3))}LIFT.k=k;return LIFT.v=v};
+// pelvis and legs at m, the hips raised by up; returns how much more they had to rise to keep the knees off the floor
+function legPass(A,Z,m,out,up){const e=ease(m),L1=CR[5].distanceTo(CR[3]),L2=CR[6].distanceTo(CR[5]),P=out[B.pelvis].p.lerpVectors(A[B.pelvis].p,Z[B.pelvis].p,e);P.y+=up;
   for(const s of 'LR'){const w=ease(s===first?m/.55:(m-.45)/.55),f=B['foot'+s];tgt[s].lerpVectors(A[f].p,Z[f].p,w);tgt[s].y+=.05*Math.sin(Math.PI*w);out[f].q.slerpQuaternions(A[f].q,Z[f].q,w);out[B['toe'+s]].q.slerpQuaternions(A[B['toe'+s]].q,Z[B['toe'+s]].q,w)}
   // a leg too short for where hip and foot are half way: the hips come toward that foot, along the leg
   for(let k=0;k<4;k++)for(const s of 'LR'){child(out,B['thigh'+s],B.pelvis);const h=out[B['thigh'+s]].p,l=h.distanceTo(tgt[s]),d=l-(L1+L2)*(.99995-.014*Math.sin(Math.PI*m));if(d>0)P.addScaledVector(t1.copy(tgt[s]).sub(h),d/l*1.02)}
-  for(const s of 'LR'){const h=B['thigh'+s],k=B['shank'+s],f=B['foot'+s],pt=B['pat'+s];child(out,h,B.pelvis);child(out,k,h);child(out,f,k);
+  for(const s of 'LR')TG0[s].copy(tgt[s]);
+  let rise=0;for(let n=0;n<9;n++){let sunk=0;
+  for(const s of 'LR'){tgt[s].copy(TG0[s]);const h=B['thigh'+s],k=B['shank'+s],f=B['foot'+s],pt=B['pat'+s];child(out,h,B.pelvis);child(out,k,h);child(out,f,k);
     // how a leg points and where its knee looks, seen from the pelvis, turns in one sweep from the one movement to the other. (Guessing the knee's side from the half-way thigh let it flip over in one frame.)
     const H=out[h].p,K=out[k].p,w=ease(s===first?m/.55:(m-.45)/.55),a_=legFrames(A,h,LGA),z_=legFrames(Z,h,LGZ),du=t2.set(0,1,0).applyQuaternion(dq.copy(a_.leg).slerp(z_.leg,w).premultiply(out[B.pelvis].q)),dl=a_.len+(z_.len-a_.len)*w;
     // standing up or lying down turns the leg a long way: a straight path would take the foot past the hip, so there the foot swings round the hip instead (never below the lower of its two ends)
@@ -880,7 +886,11 @@ function mix(A,Z,m,out,cv=0,k=1){const e=ease(m),L1=CR[5].distanceTo(CR[3]),L2=C
     dq.copy(a_.leg).slerp(z_.leg,w).premultiply(out[B.pelvis].q);t1.set(0,1,0).applyQuaternion(dq);dq.premultiply(dq2.setFromUnitVectors(t1,u));const pole=t4.set(0,0,1).applyQuaternion(dq);
     K.copy(H).addScaledVector(u,a).addScaledVector(pole,hh);out[f].p.copy(tgt[s]);
     frameQ(t1.copy(K).sub(H),pole,dq);out[h].q.copy(a_.th).slerp(z_.th,w).premultiply(dq);out[pt].q.copy(a_.pt).slerp(z_.pt,w).premultiply(dq);out[pt].p.lerpVectors(a_.pp,z_.pp,w).applyQuaternion(dq).add(K);
-    frameQ(t1.copy(tgt[s]).sub(K),pole,dq);out[k].q.copy(a_.sh).slerp(z_.sh,w).premultiply(dq);child(out,B['toe'+s],f)}
+    frameQ(t1.copy(tgt[s]).sub(K),pole,dq);out[k].q.copy(a_.sh).slerp(z_.sh,w).premultiply(dq);child(out,B['toe'+s],f);sunk=Math.max(sunk,Math.min(KNEE0,A[k].p.y,Z[k].p.y)-K.y)}
+  if(sunk<5e-4)break;P.y+=sunk*1.25;rise+=sunk*1.25}
+  return rise}
+function mix(A,Z,m,out,cv=0,k=1){const e=ease(m);for(let b=0;b<NB;b++)out[b].q.slerpQuaternions(A[b].q,Z[b].q,e);
+  legPass(A,Z,m,out,liftOf(A,Z)*hump(m));
   child(out,B.thorax,B.pelvis);child(out,B.head,B.thorax);child(out,B.clavL,B.thorax);child(out,B.clavR,B.thorax);if(cv)CURL.hang(out,cv,CR,k);for(const s of 'LR'){child(out,B['scap'+s],B['clav'+s]);child(out,B['hum'+s],B['scap'+s]);child(out,B['ulna'+s],B['hum'+s]);child(out,B['rad'+s],B['ulna'+s]);child(out,B['hand'+s],B['rad'+s])}return out}
 const at=(a,p)=>{const x=mod(p)*60,i=Math.floor(x)%60;return a[i]+(a[(i+1)%60]-a[i])*(x-Math.floor(x))};
 // w: the data set behind a muscle in one motion, or null when no usable measurement was found.
