@@ -1548,6 +1548,9 @@ const foreTurn=(P,o)=>{for(const i of[0,1]){const q=dq.copy(P[i?18:9].q).invert(
   const SJ=dec(bb,bm.sj,sn),SW=dec(bb,bm.sw,sn),wNew=[new T.BufferAttribute(SJ,4),new T.BufferAttribute(SW,4,true)];
   const CP=new Float32Array(n*3);for(let i=0;i<n;i++)for(let q=0;q<3;q++)CP[i*3+q]=P[i*4+q];
   const mk=(m,o)=>({...o,k:m.k,kc:m.kc||0,nf:m.nf,tk:mm.tk,co:m.co,cc:m.cc,nb:m.count,b:Array.from({length:Math.ceil(m.k*3/60)},(_,i)=>dec(mb,m['b'+i],m.count,Int8Array)),c:m.c&&dec(mb,m.c,m.count,Int8Array),cs:m.c?.[2],fem:!!fem,tex:null});
+  // a few points of the shorts hang on other bones in this movement (soles together: between two thighs turned apart no offset would hold them)
+  const wear=i=>SKIN.mesh[i].geometry,own=(s,at)=>{const g=new T.BufferGeometry();for(const q in s.attributes)g.setAttribute(q,at[q]||s.attributes[q]);g.setIndex(s.index);return g},shed=(g,s)=>{for(const q of Object.keys(g.attributes))if(g.attributes[q]===s.attributes[q])g.deleteAttribute(q);if(g.index===s.index)g.setIndex(null);g.dispose()};
+  if(mm.cloth.rw&&!fem){const[r,j,w]=mm.cloth.rw;CJ=CJ.slice();CW=CW.slice();r.forEach((v,i)=>{for(let q=0;q<4;q++){CJ[v*4+q]=j[i*4+q];CW[v*4+q]=w[i*4+q]}});const at={aJ:new T.BufferAttribute(CJ,4),aW:new T.BufferAttribute(CW,4,true)};geo=[1,2].map(i=>own(wear(i),at))}
   const cloth=mk(mm.cloth,{n,P:CP,J:CJ,W:CW,ix,u:12500,pack:1}),skin=mk(mm.skin,{n:sn,P:SP,J:SJ,W:SW,ix:sg.index.array,u:50000,mi,mw,tw:1});for(const H of[cloth,skin])H.h=Math.ceil(H.n/256);
   const ps=newPose();
   if(!U.uSk.value){const d=new T.DataArrayTexture(new Int16Array(4),1,1,1);d.format=T.RGBAIntegerFormat;d.type=T.ShortType;d.internalFormat='RGBA16I';d.needsUpdate=true;U.uSk.value=d}
@@ -1560,11 +1563,11 @@ const foreTurn=(P,o)=>{for(const i of[0,1]){const q=dq.copy(P[i?18:9].q).invert(
     at(){const K=mm.tk,n=K.length,t=mod(mv[id].t);let a=0,b=n;while(b-a>1){const m=a+b>>1;K[m]<=t?a=m:b=m}const e=b<n?K[b]:1;XU.uCa.value.set(a,b%n,(t-K[a])/(e-K[a]),0)},
     put(){XU.uClo.value=cloth.tex;U.uSk.value=skin.tex;SOLV.mesh.forEach((q,i)=>q.geometry=S.geo[i%3])},
     // the skin of this set borrows the page's own points and triangles: those are handed back first, or they are wiped from the graphics card under the clothes that still use them (the top vanished after a few movements)
-    free(){S.gone=1;UNPACK.drop(S);cloth.tex?.dispose();skin.tex?.dispose();for(const q of Object.keys(xg.attributes))if(xg.attributes[q]===sg.attributes[q])xg.deleteAttribute(q);xg.setIndex(null);xg.dispose();geo?.forEach(g=>g.dispose())}};
+    free(){S.gone=1;UNPACK.drop(S);cloth.tex?.dispose();skin.tex?.dispose();for(const q of Object.keys(xg.attributes))if(xg.attributes[q]===sg.attributes[q])xg.deleteAttribute(q);xg.setIndex(null);xg.dispose();geo?.forEach((g,i)=>shed(g,wear(i+1)))}};
   return S};
 // ---------- movements whose skin and clothes were worked out by a physics solver (skin, fat, cloth and bar press on each other). They are shown while a movement plays on its own;
 // from one movement to the next the page's own clothes take over, because those can be blended. The two dissolve into each other in a quarter of a second
-const SOLV={has:[["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow", "goblet", "kbswing", "press", "wristcurl", "revwrist", "forearmrot", "tree", "hipadd", "twist", "rdl", "seatedfold", "child"], ["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow", "press"]],mesh:[],L:{},on:null,k:0,
+const SOLV={has:[["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow", "goblet", "kbswing", "press", "wristcurl", "revwrist", "forearmrot", "tree", "hipadd", "twist", "rdl", "seatedfold", "child", "seatedtwist", "butterfly"], ["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow", "press"]],mesh:[],L:{},on:null,k:0,
   // unpacking starts when no change of movement is under way
   async calm(){while(Z)await new Promise(r=>setTimeout(r,60))},
   get(f,id){return this.L[f+id]||=(()=>{const o={s:null,used:0};mkSolv(`${f?'newf':'new'}/${id}/`,!!f,id).then(s=>o.s=s,e=>{console.error(e);o.bad=1});return o})()},
