@@ -98,7 +98,7 @@ cv.addEventListener('touchmove',e=>{e.preventDefault();if(!e.targetTouches.lengt
 const tend=e=>{tp=e.targetTouches.length?fingers(e.targetTouches):null;if(!tp&&performance.now()-stamp>90)orb.vaz=0;if(tp)orb.vaz=0};cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 addEventListener('gesturestart',e=>e.preventDefault());cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();read();sph.radius*=Math.exp(e.deltaY*(e.ctrlKey?.01:.0013));write();orb.go=null;if(FX.viewNow){FX.free();paintTools()}},{passive:false});
-cv.addEventListener('dblclick',()=>{FX.view('q');paintTools()});
+cv.addEventListener('dblclick',()=>{if(FX.guest)return;FX.view('q');paintTools()});
 // the dial under the feet shows which way the body faces and turns it by hand; its four marks are the four sides
 {const d=$('dl');let h='';for(let k=-6;k<=30;k++){const a=k*15;h+=`<i class="${k%6?'':'b'}" style="left:${a/3.6}%"></i>`;if(k%6===0)h+=`<span data-a="${a}" style="left:${a/3.6}%">${['正面','側面','背面','側面'][((k/6)%4+4)%4]}</span>`}d.innerHTML=h;
   const dial=$('dial');let dn=null,mv2=0;dial.onpointerdown=e=>{dial.setPointerCapture(e.pointerId);dn=e.clientX;mv2=0;orb.vaz=0;orb.go=null};
@@ -176,6 +176,10 @@ $('scr').onpointerdown=e=>{const st=e.target.closest('.st');if(!st)return;const 
   const mvh=ev=>{mvd+=Math.abs(ev.clientX-x0);x0=ev.clientX;if(mvd>4){if(!body.hold){body.hold=1;FX.hold(true)}go(ev)}},end=()=>{removeEventListener('pointermove',mvh);removeEventListener('pointerup',end);if(body.hold){body.hold=0;FX.hold(false);body.skip=1;setTimeout(()=>body.skip=0,50)}};addEventListener('pointermove',mvh);addEventListener('pointerup',end)};
 for(const id of['mtr','scr'])$(id).onclick=e=>{if($('sbody')?.skip)return;const b=e.target.closest('[data-i]');if(b)return choose(+b.dataset.i);const r=e.target.closest('#rest');if(r){const o=r.getAttribute('aria-expanded')!=='true';r.setAttribute('aria-expanded',o);$('restl').hidden=!o}};
 
+// ---------- the other way in: from a place on the body (finder.js). Nothing of it is fetched before the first tap; while it is open it is FX.guest and this shell stands aside
+$('bf').innerHTML=S('','<g opacity=".5"><circle cx="12" cy="4.3" r="2"/><path d="M8 8.2h8l-1.2 6.6H9.2zM8 8.4l-2.4 5.6M16 8.4l2.4 5.6M10.2 14.8l-.6 6.7M13.8 14.8l.6 6.7"/></g><circle class="f h" cx="12" cy="12.6" r="2.7"/>')+IC.x+'<span>從身體找</span>';
+$('bf').onclick=async()=>{const b=$('bf');if(b.disabled)return;b.disabled=true;try{const f=await import('./finder.js');if(!FX.guest){closeDet();pop(false);src(false)}await f.toggle()}catch(e){console.error(e);b.lastElementChild.textContent='沒載到，再點一次';setTimeout(()=>b.lastElementChild.textContent='從身體找',3000)}b.disabled=false};
+
 // ---------- system
 const src=o=>{const p=$('srcp');if(o&&!p.innerHTML)p.innerHTML=$('about').innerHTML;p.hidden=!o;$('bsrc').setAttribute('aria-expanded',o)};
 // man or woman: the same movements on either body. Sits with the other whole-page choices (sources, day and night); the page remembers it, and ?body=f still opens on the woman
@@ -187,9 +191,9 @@ let dview='now';try{dview=localStorage.fxData==='all'?'all':'now'}catch{}
 $('dh').innerHTML=`<h3>肌肉出力</h3><small id="dn"></small><div class="seg" id="dvw" role="group" aria-label="怎麼看"><button data-v="now">現在</button><button data-v="all">整段</button></div><p id="pk" aria-hidden="true"></p><span class="lg2">0<i></i>100%<s class="a"></s>推算<span class="tk"><s class="b"></s>只知時機</span><span class="sk"><s class="c"></s>被拉長</span></span>`;
 seg($('dvw'),dview,v=>{dview=v;B.classList.toggle('tl',v==='all');try{localStorage.fxData=v}catch{}later();setTimeout(later,560)});
 // the figure sits in the middle of whatever the layout leaves free
-window.FXbox=()=>{const r=$('stage').getBoundingClientRect();let x=r.left,w=r.width,top=r.top+18,bot=r.bottom-48;if(mob())w-=44;w=Math.max(220,w);bot=Math.max(top+200,bot);return{x,w,top,h:bot-top,bot}};
+window.FXbox=()=>{if(FX.guest)return FX.guest.box();const r=$('stage').getBoundingClientRect();let x=r.left,w=r.width,top=r.top+18,bot=r.bottom-48;if(mob())w-=44;w=Math.max(220,w);bot=Math.max(top+200,bot);return{x,w,top,h:bot-top,bot}};
 let lt=0;const later=()=>{clearTimeout(lt);lt=setTimeout(()=>{place();FX.refit();curve()},30)};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeLib();return}if(e.key===' '&&!e.target.closest('button')){e.preventDefault();FX.toggle()}else if(e.key==='Escape'){closeLib();closeDet();pop(false);src(false)}else if(e.key==='/'){e.preventDefault();openLib()}});
+addEventListener('keydown',e=>{if(FX.guest)return;if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeLib();return}if(e.key===' '&&!e.target.closest('button')){e.preventDefault();FX.toggle()}else if(e.key==='Escape'){closeLib();closeDet();pop(false);src(false)}else if(e.key==='/'){e.preventDefault();openLib()}});
 addEventListener('resize',()=>{B.classList.toggle('shut',mob()&&B.classList.contains('shut'));later()});
 
 // ---------- every frame

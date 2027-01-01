@@ -886,6 +886,7 @@ const BAND=[[20,'低','#2fae97'],[40,'中','#ffbe5c'],[60,'高','#ff8a30'],[1e9,
 const m4q=new T.Quaternion;
 function pose(){if(FEM.on)TAUT.tick();let P=!Z||blend<=0?sample(A.frames,A.t,PW):blend>=1?sample(Z.frames,Z.t,PS):mix(sample(A.frames,A.t,PW),sample(Z.frames,Z.t,PS),blend,PM,CURL.of(A)*(1-ease(blend))+CURL.of(Z)*ease(blend)),ff=FEM.on&&(A.eq?.ff||Z?.eq?.ff);U.uCv.value=CURL.of(A)*(Z?1-ease(blend):1)+(Z?CURL.of(Z)*ease(blend):0);
   if(ff)P=FEM.own(PM);else if(FEM.on)FEM.pose(P);
+  FX.bend?.(P);   // finder.js: the same pose done wrong
   for(let b=0;b<NB;b++){const c=C0[b];U.uB.value[b].compose(P[b].p,P[b].q,FEM.on?FEM.S[b]:one).multiply(m4.makeTranslation(-c.x,-c.y,-c.z))}foreTurn(P,U.uTw.value);
   U.uHbk.value=(A.hball||0)*(Z?1-ease(blend):1)+(Z?.hball||0)*(Z?ease(blend):0);if(U.uHbk.value)for(const i of[0,1]){const b=i?12:3,q=dq.copy(P[b].q).multiply(m4q.copy(P[0].q).invert());if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);const n=Math.hypot(q.x,q.y,q.z);U.uHba.value[i].set(n>1e-6?q.x/n:1,n>1e-6?q.y/n:0,n>1e-6?q.z/n:0,2*Math.atan2(n,q.w));U.uHbj.value[i].copy(C0[b]).applyMatrix4(U.uB.value[b])}
   U.uGy.value=(STX[A.id]?1:0)*(Z?1-ease(blend):1)+(Z&&STX[Z.id]?ease(blend):0);
@@ -1394,7 +1395,7 @@ addEventListener('resize',()=>{size();goView('q',true);setView('q')});
 // ---------- tap a muscle
 const rt=new T.WebGLRenderTarget(1,1),px=new Uint8Array(4);let dn=null;
 R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
-R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;$('about').hidden=true;$('info').setAttribute('aria-expanded',false);if(dressed)return;
+R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;$('about').hidden=true;$('info').setAttribute('aria-expanded',false);if(dressed||FX.guest)return;
 
 
   const vo={...cam.view};cam.setViewOffset(innerWidth,innerHeight,vo.offsetX+e.clientX,vo.offsetY+e.clientY,1,1);const bg=scene.background;R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.toneMapping=T.NoToneMapping;R.render(pickScene,cam);R.toneMapping=T.NeutralToneMapping;R.readRenderTargetPixels(rt,0,0,1,1,px);R.setRenderTarget(null);
@@ -1478,10 +1479,13 @@ setTimeout(async()=>{for(const m of MV)await get(m).catch(()=>{});cardText()},12
 let saved=null;try{saved=localStorage.walkerDay}catch{}
 pick(0,0);theme(saved==='1');FLOOR.use(FLOOR.start);floorBtn();size();goView('q',true);pose();
 window.__w={GL,theme,SKIN,D,lvl,pick,draw,step,R,scene,cam,ctl,LAYERS,U,B,PM,PS,PW,tgt,MV,mv,IX,FACE,TOOL,PART,GRP,pose,equip,EQ,SOLV,jump,byMuscle,G_,get cur(){return[A.id,Z?.id,blend]},pause(){playing=false;MV.forEach(m=>m.rate=0);icon()},async show(id,t){const m=mv[id];await get(m);await dress(m);mode=want=m;A=m;Z=null;blend=0;m.t=t;setMot(id);cardText()}};
-Object.defineProperties(FX,Object.getOwnPropertyDescriptors({T,R,scene,cam,ctl,D,MV,mv,TOOL,PART,GRP,IX,AIM,FACE,SAY,AXL,BAND,band,dat,amp,lvl,at,say,find,strOf,STX,pull,short,G_,LAYERS,U,SKIN,srcText,partOf,
- get mode(){return mode},get want(){return want},get playing(){return playing},get speed(){return speed},set speed(v){speed=v},get sel(){return sel},get side(){return selSide},get day(){return day},get dressed(){return dressed},get phase(){return mod(mode.t)},
+Object.defineProperties(FX,Object.getOwnPropertyDescriptors({T,R,B,load:get,scene,cam,ctl,D,MV,mv,TOOL,PART,GRP,IX,AIM,FACE,SAY,AXL,BAND,band,dat,amp,lvl,at,say,find,strOf,STX,pull,short,G_,LAYERS,U,SKIN,srcText,partOf,
+ get mode(){return mode},get want(){return want},get playing(){return playing},get speed(){return speed},set speed(v){speed=v},get sel(){return sel},get side(){return selSide},get day(){return day},get dressed(){return dressed},get settled(){return!Z&&A===mode},get phase(){return mod(mode.t)},
  go(id){face=null;setMot(id);choose(id)},jump(id,k){chosen=1;jump(id,k)},toggle,theme,pick(i,s){chosen=1;pick(i,s)},lay(v){setLay(v)},look(v){lkTo=+(v===1);tnTo=+(v===2);relook()},get lookNow(){return tnTo?2:lkTo?1:0},view(k){if(k!=='q')face=null;setView(k);goView(k)},get viewNow(){return view},refit(){size();if(view)goView(view)},
- free(){fly=null;view='';setView('')},get flying(){return!!fly},hold(on){if(on){FX._was=playing;playing=false;mode.rate=0;icon()}else if(FX._was){playing=true;icon()}},seek(x){const m=mode;m.t=m===mv.walk?Math.max(0,Math.floor(m.t)+x):mod(x);if(m===mv.walk)start=Math.floor(m.t*2)-9}}));
+ free(){fly=null;view='';setView('')},halt(){playing=false;mode.rate=0;icon()},
+ // camera to a place of the caller's own choosing, the short way round
+ flyTo(pos,to){view='';const s0=new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),s1=new T.Spherical().setFromVector3(pos.clone().sub(to));while(s1.theta-s0.theta>Math.PI)s1.theta-=6.28319;while(s1.theta-s0.theta<-Math.PI)s1.theta+=6.28319;fly={t:0,s0,s1,a:ctl.target.clone(),b:to.clone(),up:cam.up.clone()}},
+get flying(){return!!fly},hold(on){if(on){FX._was=playing;playing=false;mode.rate=0;icon()}else if(FX._was){playing=true;icon()}},seek(x){const m=mode;m.t=m===mv.walk?Math.max(0,Math.floor(m.t)+x):mod(x);if(m===mv.walk)start=Math.floor(m.t*2)-9}}));
 setLook(1,0);await R.compileAsync(scene,cam);setLook(0,1);await R.compileAsync(scene,cam);setLook(0,0);await R.compileAsync(scene,cam);GL.draw(cam,0);draw();$('load').classList.add('off');FX.hooks.ready?.();requestAnimationFrame(n=>{t0=n;frame(n)});
 
 
