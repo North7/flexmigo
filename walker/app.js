@@ -1352,7 +1352,7 @@ const mkSolv=async(dir,fem,id)=>{const J=u=>fetch(u).then(r=>r.json()),A8=u=>fet
   return S};
 // ---------- movements whose skin and clothes were worked out by a physics solver (skin, fat, cloth and bar press on each other). They are shown while a movement plays on its own;
 // from one movement to the next the page's own clothes take over, because those can be blended. The two dissolve into each other in a quarter of a second
-const SOLV={has:[["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow"], ["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo"]],mesh:[],L:{},on:null,k:0,
+const SOLV={has:[["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow"], ["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow"]],mesh:[],L:{},on:null,k:0,
   // unpacking starts when no change of movement is under way
   async calm(){while(Z)await new Promise(r=>setTimeout(r,60))},
   get(f,id){return this.L[f+id]||=(()=>{const o={s:null,used:0};mkSolv(`${f?'newf':'new'}/${id}/`,!!f,id).then(s=>o.s=s,e=>{console.error(e);o.bad=1});return o})()},
