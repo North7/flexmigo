@@ -87,7 +87,7 @@ function tick(){const m=cur&&PT.M[cur],now=performance.now(),dt=Math.min(.04,(no
 const pick=i=>{PT=PARTS[i];paint('sore');Promise.all(Object.keys(PT.M).map(id=>FX.load(mv[id]).catch(()=>{}))).then(()=>{if(on&&st==='list')paint('list',true)})};   // 清單要的數字；平常早就在背景載好了
 mk.onclick=e=>{const x=e.target.closest('button');if(x)pick(+x.dataset.i)};
 let dn=null;const cv=FX.R.domElement;cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
-cv.addEventListener('pointerup',e=>{if(!on||st!=='home'||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const n=PARTS.map((p,i)=>{const[x,y]=at(p.dot);return[mk.children[i].classList.contains('hid')?1e9:Math.hypot(x-e.clientX,y-e.clientY),i]}).sort((a,b)=>a[0]-b[0])[0];if(n[0]<80)pick(n[1])});
+cv.addEventListener('pointerup',e=>{if(!on||st!=='home'||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const n=PARTS.map((p,i)=>[mk.children[i].classList.contains('hid')?1e9:Math.min(...[p.dot,...p.ring('')].map(d=>{const[x,y]=at(d);return Math.hypot(x-e.clientX,y-e.clientY)})),i]).sort((a,b)=>a[0]-b[0])[0];if(n[0]<80)pick(n[1])});
 const plan=v=>{const o=SEQ().join();PT.sore=v;moved=st==='list'&&SEQ().join()!==o?' new':'';hist=['home'];paint('list',true);moved=''};
 b.onclick=e=>{const x=e.target.closest('button');if(!x)return;const{a,q,m,k:kk}=x.dataset;
   if(m)return open(m);if(kk!=null)return setBad(+kk);
