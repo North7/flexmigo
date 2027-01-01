@@ -35,8 +35,8 @@ const S={
  er:()=>head('先別練，現在去急診')+`<p>${PT.er}</p>${src()}`,
  now:()=>head('先別練，今天就去看醫生')+src(),
  doc:()=>head('先看醫生，再回來練')+src(),
- list:()=>{const w=week(),n=SET(),{sore}=PT;return head(PT.name+'的一套',[PT.sub?.(sore),done()?'今天練過了':''].filter(Boolean).join(' · '),`<button class="pill go" data-a="start">${IC.play}開始</button>`)+`<div class="sw day${sore?' ok':''}"><i></i><button data-a="sno" aria-pressed="${!sore}">今天不痠</button><button data-a="syes" aria-pressed="${sore}">今天會痠</button></div>
-<div class="ls">${n.map(([t,L],i)=>`<h3><b>${i+1}</b>${t}${i<2?'':`<span class="sg"><button data-a="gym" aria-pressed="${!home}">健身房</button><button data-a="house" aria-pressed="${home}">在家</button></span><em class="wk" aria-label="這週練了 ${w} 天，至少 2 天">這週 <i class="${w>0?'on':''}"></i><i class="${w>1?'on':''}"></i></em>`}</h3><div class="g${i<2?'':moved}">${L.map(cell).join('')}</div>`).join('')}</div>
+ list:()=>{const w=week(),n=SET(),{sore}=PT,z=n.length-1,both=''+PT.set(true,sore)!==''+PT.set(false,sore);return head(PT.name+'的一套',[PT.sub?.(sore),done()?'今天練過了':''].filter(Boolean).join(' · '),`<button class="pill go" data-a="start">${IC.play}開始</button>`)+`<div class="sw day${sore?' ok':''}"><i></i><button data-a="sno" aria-pressed="${!sore}">今天不痠</button><button data-a="syes" aria-pressed="${sore}">今天會痠</button></div>
+<div class="ls">${n.map(([t,L],i)=>`<h3>${z?`<b>${i+1}</b>`:''}${t}${i<z?'':`${both?`<span class="sg"><button data-a="gym" aria-pressed="${!home}">健身房</button><button data-a="house" aria-pressed="${home}">在家</button></span>`:''}<em class="wk" aria-label="這週練了 ${w} 天，至少 2 天">這週 <i class="${w>0?'on':''}"></i><i class="${w>1?'on':''}"></i></em>`}</h3><div class="g${i<z?'':moved}">${L.map(cell).join('')}</div>`).join('')}</div>
 <p class="ft">${PT.foot(home,sore)} <button data-a="why">依據與限制</button></p>`},
  why:()=>head('依據與限制')+`<div class="wy"><p>這是練習，不是治療。內容還沒有物理治療師看過。</p>${PT.why}<p>先看醫生的情況：${PT.nhs}。</p></div>`,
  move:()=>{const m=PT.M[cur],L=SEQ(),G=SET(),n=L.indexOf(cur),nx=L[n+1],g=G.find(x=>x[1].includes(cur));

@@ -1,7 +1,7 @@
 // 從身體找動作：每個部位一張表，要加部位就在這裡加一張。流程和畫面在 finder.js，怎麼把姿勢改成錯的在 finder-pose.js。
 // 一張表：dot 身體上的點和 ring 圈的位置（掛在哪根骨頭、靜止時的座標，z 的正負是它在正面還是背面），any 從哪一面看動作都畫圈；cam 清單頁的鏡頭 [高度,方向,高,寬]；set 一整套；num 小圖下面那行；
 // ask 兩頁警訊題（er 急診、now 今天看醫生、doc 先看醫生）；M 每個動作在這個部位看的錯法。同一個動作在不同部位可以看不同的錯
-import{lumbar,hips,swing,arch,kneel,shrug,sink,rock,knees,heel,flex,lean}from './finder-pose.js';
+import{lumbar,hips,swing,arch,kneel,shrug,sink,rock,knees,heel,flex,lean,roll}from './finder-pose.js';
 const FX=window.FX,{T}=FX,V=(x,y,z)=>new T.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 export const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const NHS2=A('https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-for-adults-aged-19-to-64/','NHS'),hs=u=>'https://www.nhs.uk/'+u;
@@ -60,6 +60,29 @@ export const PARTS=[
  bridge:{key:.5,env:t=>sm(.1,.45,t)*(1-sm(.6,.9,t)),bad(P,k){hips(P,V(0,.055*k,0));lumbar(P,.34*k)},no:'屁股頂太高，腰往後折',ok:'肩、髖、膝成一直線就停',src:['NASM',NASM+'floor-bridge'],az:1.45,el:.1,w:1.75,z:-.62},
  lunge:{key:.25,env:t=>Math.sin(2*Math.PI*t)**2,bad(P,k){arch(P,-.5*k)},no:'蹲下去時，上身往前倒',ok:'上身直直往下，不往前倒',src:NSCA,az:1.5,el:.06,w:1.7,h:1.95},
  sideplank:{key:.5,env:()=>1,bad(P,k){hips(P,V(0,-.11*k,0))},no:'腰沒撐住，屁股往下掉',ok:'頭到腳一直線，撐不住就休息',src:['NASM',NASM+'side-plank'],az:0,el:.1,w:2.1}}},
+// ==================== 臀部：會痠，不拉臀、不側躺、不拿重的，只留橋式和蹲淺的徒手深蹲（試驗和醫院的課表都有這兩種）
+{name:'臀部',days:'fxHipDays',dot:['pelvis',-.085,.9,-.12],ring:()=>[['pelvis',0,.9,-.08]],any:1,rad:.2,cam:[.9,2.72,1.4,.6],
+ set:(home,sore)=>sore?[['練強',['bridge','squat']]]:[['鬆開',['figure4','hipflexor']],['練穩',['birddog','sideplank']],['練強',home?['lunge','bridge']:['thrust','rdl','hipabd']]],
+ num:id=>({figure4:str('拉長臀'),hipflexor:str('拉長髖前'),squat:'蹲淺一點'})[id]||(/sideplank|hipabd/.test(id)?pct(id,'gm','臀側'):pct(id,'gx','臀')),
+ sub:sore=>sore?'今天不拉臀，不拿重的':'',
+ foot:(home,sore)=>sore?'更痛就停，去看醫生。先別翹腳，睡覺別壓著痠的那邊。':home?'在家這兩個比較輕：臀最多 31%，臀推 78%。':'練強每週至少 2 天。',
+ askT:'臀或髖痠的同時，有這些嗎？',
+ ask:[[['跌倒或受傷後很痛','er'],['不能走，或腳不能踩地','er'],['受傷後，腿發麻或沒感覺','er'],['兩腿都痛、麻，或沒力','er'],['下體或肛門周圍沒感覺，或大小便突然變了','er']],
+  [['沒受傷，卻突然很痛','now'],['髖又腫又熱，或皮膚變色','now'],['發燒，整個人不舒服','now'],['早上僵硬超過半小時','doc'],['痛了兩週沒好，或一直復發','doc'],['影響日常生活或睡覺','doc']]],
+ er:'別自己開車，請人載你，或打 119。',
+ nhs:'英國 NHS '+[['symptoms/hip-pain/','髖痛'],['conditions/sciatica/','坐骨神經痛']].map(x=>A(hs(x[0]),x[1])).join('、'),
+ why:`<p>數字是肌肉出力佔全力多少，不是髖關節受的壓力。「臀」是臀大肌，「臀側」是臀中肌。「拉長」是照骨架算的，不寫數字。</p><p>每週至少練強 2 天，徒手也算：${NHS2}。</p><p>髖外側長期痛、確診臀肌腱病變的人，物理治療師帶著練 8 週，77% 覺得明顯變好，沒處理的是 29%：${A('https://pmc.ncbi.nlm.nih.gov/articles/PMC5930290/','204 人的試驗')}。自己照著練，不一定有同樣效果。</p><p>髖退化性關節炎的人運動後，疼痛平均少 7 分（滿分 100），平常可能感覺不出來：${A('https://www.cochrane.org/evidence/CD007912_exercise-osteoarthritis-hip','10 個試驗、494 人')}。久坐的臀痠，還沒找到夠好的研究。</p><p>會痠時不拉臀、不翹腳、不壓著痠的那邊，照的是${A('https://www.cuh.nhs.uk/patient-information/gluteal-tendinopathy/','英國劍橋大學醫院的臀肌腱衛教')}；不拿重的，照的是 NHS 髖痛頁。不放側棒式和蹲淺一點，是我們排的。</p>`,
+ M:{
+ figure4:{key:.5,env:t=>sm(.1,.35,t)*(1-sm(.7,.92,t)),dim:.6,bad(P,k){lumbar(P,-.68*k)},no:'背駝起來，臀沒拉到',ok:'坐直，從髖往前傾',src:['英國 South Tees 醫院','https://www.southtees.nhs.uk/resources/gluteal-stretch-in-sitting/'],az:1.3,el:.06,w:1.3,h:1.5,y:.7},
+ hipflexor:{key:.5,env:t=>sm(.1,.35,t)*(1-sm(.7,.92,t)),dim:.6,bad(P,k){arch(P,.36*k,1)},no:'腰往後彎，髖前側沒拉到',ok:'骨盆往後捲，背打直，再往前移',src:['美國特種外科醫院','https://www.hss.edu/health-library/move-better/hip-flexor-stretch'],az:1.5,el:.06,w:1.6,h:1.6,y:.7},
+ birddog:{key:.25,env:t=>Math.sin(2*Math.PI*t)**2,bad(P,k,t){roll(P,t<.5?'R':'L',.42*k)},no:'抬腿時，屁股往一邊翻開',ok:'兩邊屁股一樣高，都朝著天花板',src:['ACE',ACE+'14/bird-dog/'],az:2.5,el:.22,w:1.7,z:-.1},
+ sideplank:{key:.5,env:()=>1,bad(P,k){hips(P,V(0,-.11*k,0))},no:'屁股往下掉，臀側沒撐住',ok:'頭到腳一直線，撐不住就休息',src:['NASM',NASM+'side-plank'],az:0,el:.1,w:2.1},
+ thrust:{key:.5,env:t=>sm(.15,.45,t)*(1-sm(.58,.88,t)),bad(P,k){lumbar(P,.75*k)},no:'頂到最高時，腰往後折',ok:'身體和地面平行就停，用臀頂，不用腰',src:['Contreras 2011','https://www.lookgreatnaked.com/articles/barbell_hip_thrust.pdf'],az:1.5,el:.42,w:1.5,h:1.1,y:.55},
+ rdl:{key:.5,env:t=>sm(.12,.44,t)*(1-sm(.56,.85,t)),bad(P,k){hips(P,V(0,-.13*k,.07*k))},no:'膝蓋彎太多，變成深蹲',ok:'膝蓋微彎，屁股往後推',src:['ACE','https://www.acefitness.org/continuing-education/certified/may-2025/8865/the-ace-do-it-better-series-the-romanian-deadlift/'],az:1.5,el:.06,w:1.5,h:1.95,y:.7},
+ hipabd:{key:.5,env:up,bad(P,k){rock(P,-.4*k)},no:'身體跟著往前晃，借力推開',ok:'背貼著椅墊，只有膝蓋往外推',src:['PureGym','https://www.puregym.com/exercises/legs/inner-outer-thigh/seated-hip-abduction/'],az:.7,el:.12,w:1.4,h:1.5,y:.7},
+ lunge:{key:.25,env:t=>Math.sin(2*Math.PI*t)**2,bad(P,k,t){knees(P,.4*k,t<.5?'L':'R')},no:'蹲下去時，前腳膝蓋往內夾',ok:'膝蓋、小腿、腳踝對齊',src:['Cleveland Clinic','https://health.clevelandclinic.org/lunges-muscles-worked'],az:.2,el:.06,w:1.5,h:1.95},
+ bridge:{key:.5,env:t=>sm(.1,.45,t)*(1-sm(.6,.9,t)),bad(P,k){hips(P,V(0,-.14*k,0))},no:'屁股抬不夠高，臀沒用到力',ok:'抬到肩、髖、膝成一直線',src:['NASM',NASM+'floor-bridge'],az:1.45,el:.1,w:1.75,z:-.62},
+ squat:{key:.29,lo:.29,env:t=>sm(.04,.26,t),bad(P,k){knees(P,.4*k)},no:'膝蓋往內夾',ok:'膝蓋對準腳尖，蹲淺一點就站起來',src:['Stronger by Science','https://www.strongerbyscience.com/how-to-squat/'],az:.3,el:.06,w:1.4,h:1.95}}},
 // ==================== 膝蓋：會痠，蹲淺一點，多練臀和髖外側；股四頭肌還是要練
 {name:'膝蓋',days:'fxKneeDays',dot:['shankL',.072,.47,.05],ring:id=>(/splitsquat|tree|calfwall|hamstring|quadstand/.test(id)?'L':'LR').split('').map(s=>['shank'+s,s==='L'?.072:-.072,.475,.03]),any:1,rad:.11,cam:[.62,-.42,1.2,.6],
  set:(home,sore)=>[['鬆開',['calfwall','hamstring','quadstand']],['練穩',['tree','sideplank']],['練強',home?sore?['bridge']:['splitsquat','bridge']:sore?['press','hipabd']:['bsquat','splitsquat','hipabd']]],

@@ -71,3 +71,10 @@ export const flex=(P,s,a)=>{const[,,k,f,t]=LEG(s);spin(P,[k,f,t],P[k].p.clone(),
 export function lean(P,s,a,b){const o=s==='L'?'R':'L',g=s==='L'?1:-1,Z=new T.Vector3(0,0,1),[h,p,k,f]=LEG(s),[h2,,,f2,t2]=LEG(o),h0=P[h].p.clone(),r=new T.Quaternion().setFromAxisAngle(Z,-a*g),r2=new T.Quaternion().setFromAxisAngle(Z,b*g);
   const A0=P[f2].p.clone(),foot=P[f].p.clone();spin(P,[h,p,k,f2,t2],foot,r);const v=P[h].p.clone().sub(h0),pe=P[B.pelvis],H2=P[h2].p.clone().add(v).sub(P[h].p).applyQuaternion(r2).add(P[h].p),t0=P[B.thorax].p.clone(),j=pe.p.clone().lerp(t0,.5);
   const w=j.clone().add(v).sub(P[h].p).applyQuaternion(r2).add(P[h].p).sub(j);pe.p.add(v);spin(P,[B.pelvis],P[h].p.clone(),r2);[...TRUNK,...ARMS].forEach(i=>P[i].p.add(w));legTo(P,o,H2,P[f2].p.clone(),A0)}
+
+
+// ---------- 臀部
+// 四足跪姿抬腿（s 是抬起的那隻）：骨盆繞著撐地那邊的髖往上翻開 a，抬起的腿跟著走；胸口跟一半，手掌和撐地的膝蓋不動
+export function roll(P,s,a){const o=P[B['thigh'+(s==='L'?'R':'L')]].p.clone(),g=s==='L'?1:-1,Z=new T.Vector3(0,0,1),H=hands(P),pe=P[B.pelvis],p0=pe.p.clone();spin(P,[B.pelvis,...LEG(s)],o,new T.Quaternion().setFromAxisAngle(Z,a*g));
+  const v=pe.p.clone().sub(p0).multiplyScalar(.5),c=P[B.thorax].p.clone(),hq=P[B.head].q.clone(),up=[...TRUNK,...ARMS];up.forEach(i=>P[i].p.add(v));spin(P,up,c.add(v),new T.Quaternion().setFromAxisAngle(Z,a*g*.3));P[B.head].q.copy(hq);
+  ['L','R'].forEach((x,i)=>reach(P,x,...H[i]))}
