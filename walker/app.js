@@ -103,14 +103,18 @@ mat3 dirs(mat4 m){return mat3(normalize(m[0].xyz),normalize(m[1].xyz),normalize(
 const vec3 PU[${PUL.length*4}]=vec3[${PUL.length*4}](${PUL.flatMap(e=>e.slice(2)).map(GV3).join()});
 mat3 turn(vec3 a,vec3 b){vec3 c=cross(a,b);float l=length(c);if(l<1e-5)return mat3(1.);return mat3(twist(vec3(0.),c/l,atan(l,dot(a,b))));}
 bool pull(vec3 p,inout vec3 q,inout vec3 n){int e=-1;float id=floor(aId+.5);${PUL.map((e,i)=>`if(id==${e[0]}.||id==${e[1]}.)e=${i};`).join('')}if(e<0)return false;int s=p.x>0.?3:12;vec3 m=vec3(s==3?1.:-1.,1.,1.),O=mix(PU[e*4],PU[e*4+2],uFem)*m,I=mix(PU[e*4+1],PU[e*4+3],uFem)*m,l=I-O;float L=length(l),v=dot(p-O,l)/(L*L);if(v>=1.&&e>0)return false;v=clamp(v,0.,1.);
- mat3 A=dirs(uB[0]),B=dirs(uB[s]),R=transpose(A)*B;float an=acos(clamp((R[0][0]+R[1][1]+R[2][2]-1.)*.5,-1.,1.)),g=smoothstep(.35,1.1,an)*smoothstep(.1,.5,-R[1].z)*(e>0?1.-smoothstep(.8,1.,v):smoothstep(-.026,.022,p.z-mix(O.z,I.z,v)));if(g<=0.)return false;
+ mat3 A=dirs(uB[0]),B=dirs(uB[s]),R=transpose(A)*B;float an=acos(clamp((R[0][0]+R[1][1]+R[2][2]-1.)*.5,-1.,1.)),g0=smoothstep(.35,1.1,an)*smoothstep(.1,.5,-R[1].z),g=g0*(e>0?1.-smoothstep(.8,1.,v):smoothstep(-.026,.022,p.z-mix(O.z,I.z,v)));if(g<=0.&&(e>0||g0<=0.))return false;
  vec3 a=(uB[0]*vec4(O,1.)).xyz,b=(uB[s]*vec4(I,1.)).xyz,u=l/L,o=p-mix(O,I,v);float z=mix(length(uB[0][0].xyz),length(uB[s][0].xyz),v),k=e>0?1.:sqrt(clamp(L*z/max(distance(a,b),1e-3),.9,1.5));
  vec3 t1=e>0?B*u*distance(a,b):b-a,c=mix(a,b,v)+(v*v*v-v*v)*(t1-(b-a)),d=normalize((b-a)+(3.*v*v-2.*v)*(t1-(b-a)));vec3 dp=transpose(A)*d,f=normalize(cross(u,vec3(1.,0.,0.)));
  // how far each cross-section is turned about the line: at the start as the pelvis holds it once it is bent forward about the axis through both hips, at the end as the thigh does, in between shared out over the length
  mat3 K=A*mat3(twist(vec3(0.),vec3(1.,0.,0.),atan(u.z,-u.y)-atan(dp.z,-dp.y)));K=turn(K*u,d)*K;vec3 k0=K*f,k1=turn(B*u,d)*B*f;float tw=atan(dot(cross(k0,k1),d),dot(k0,k1));
  // the sartorius lies well as it is while the thigh only bends; it takes the straight way as the thigh turns outwards
  if(e==2)g*=smoothstep(.4,1.,abs(tw));mat3 Q=mat3(twist(vec3(0.),d,tw*(e>0?smoothstep(0.,1.,v):v)))*K;
- float al=dot(o,u);o=(o-al*u)*(e==1?mix(.5,1.,smoothstep(.2,.9,v)):k)+al*u;q=mix(q,c+Q*o*z,g);n=normalize(mix(normalize(n),Q*normal,g));return true;}
+ float al=dot(o,u);o=(o-al*u)*(e==1?mix(.5,1.,smoothstep(.2,.9,v)):k)+al*u;vec3 w=Q*o*z;
+ // the band is tight over it: as it shortens it thickens inwards, not outwards
+ if(e==0){vec3 X=B*vec3(m.x,0.,0.);w-=X*max(0.,dot(w,X)+.002)*smoothstep(.15,.6,v)*mix(.5,1.,uFem)*smoothstep(1.3,1.8,an);}q=mix(q,c+w,g);n=normalize(mix(normalize(n),Q*normal,g));
+ // the lower end of the tensor lies between the two sheets of the band of the thigh, so the band covers it: bent, it goes in under the band and does not stand outside it like a tongue
+ if(e==0)q-=B*vec3(m.x,0.,0.)*.014*smoothstep(.2,.75,v)*g0*smoothstep(1.3,1.8,an)*smoothstep(.45,.8,R[0].x);return true;}
 // the lower trapezius lies on the latissimus. When the shoulder blade slides away from the spine it is drawn over a part of the latissimus it did not touch at rest, and the two sheets cut through each other; the lower one holds it up
 const float TZ[4]=float[4](${['Ascending part of left trapezius','Transverse part of left trapezius','Ascending part of right trapezius','Transverse part of right trapezius'].map(k=>D.names.findIndex(n=>n[0]===k).toFixed(1)).join()});
 // the band over the side of the hip lies on the gluteus medius; folded, the two sheets came within a hair of each other and the lower one showed through
