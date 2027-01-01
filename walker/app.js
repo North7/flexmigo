@@ -570,9 +570,9 @@ const MV=[{id:'walk',zh:'走路',T:1.1,two:1,frames:D.frames,w:1.12,z:0},{id:'sq
  {id:'pallof',file:1,arm:1,zh:'抗旋推',T:4.4,grip:1,w:2.3,z:.12,y:.94,az:-.62,el:.08,k:1.08},
  {id:'climber',hq:.022,file:1,arm:1,zh:'登山者',T:2.8,two:1,grip:-1,w:2.0,z:.68,y:.32,az:1.15,el:.20,k:.60},
  // forearms: sitting on the end of a bench, forearms on the thighs, only the wrist or the forearm moves
- {id:'wristcurl',hq:.022,file:1,arm:1,zh:'腕彎舉',T:3.4,grip:1,w:1.75,z:-.10,y:.56,az:.82,el:.24,k:.72},
- {id:'revwrist',hq:.022,file:1,arm:1,zh:'反握腕彎舉',T:3.4,grip:1,w:1.75,z:-.10,y:.56,az:.82,el:.24,k:.72},
- {id:'forearmrot',hq:.022,file:1,arm:1,zh:'前臂旋轉',T:4.4,grip:1,w:1.75,z:-.10,y:.56,az:.82,el:.24,k:.72},
+ {id:'wristcurl',hq:.042,file:1,arm:1,zh:'腕彎舉',T:3.4,grip:1,w:1.75,z:-.10,y:.56,az:.82,el:.24,k:.72},
+ {id:'revwrist',hq:.042,file:1,arm:1,zh:'反握腕彎舉',T:3.4,grip:1,w:1.75,z:-.10,y:.56,az:.82,el:.24,k:.72},
+ {id:'forearmrot',hq:.042,file:1,arm:1,zh:'前臂旋轉',T:4.4,grip:1,w:1.75,z:-.10,y:.56,az:.82,el:.24,k:.72},
  // eight more of the common ones
  {id:'frontsquat',file:1,arm:1,zh:'前蹲',T:4.4,grip:1,w:1.75,z:.02,az:.80},
  {id:'splitsquat',hq:.022,file:1,arm:1,zh:'保加利亞分腿蹲',sn:'分腿蹲',T:4.2,grip:1,w:2.0,z:-.26,y:.80,az:1.20,el:.14,k:.98},
@@ -1352,7 +1352,7 @@ const mkSolv=async(dir,fem,id)=>{const J=u=>fetch(u).then(r=>r.json()),A8=u=>fet
   return S};
 // ---------- movements whose skin and clothes were worked out by a physics solver (skin, fat, cloth and bar press on each other). They are shown while a movement plays on its own;
 // from one movement to the next the page's own clothes take over, because those can be blended. The two dissolve into each other in a quarter of a second
-const SOLV={has:[["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow"], ["bsquat", "deadlift"]],mesh:[],L:{},on:null,k:0,
+const SOLV={has:[["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow"], ["bsquat", "frontsquat", "ohp", "deadlift"]],mesh:[],L:{},on:null,k:0,
   // unpacking starts when no change of movement is under way
   async calm(){while(Z)await new Promise(r=>setTimeout(r,60))},
   get(f,id){return this.L[f+id]||=(()=>{const o={s:null,used:0};mkSolv(`${f?'newf':'new'}/${id}/`,!!f,id).then(s=>o.s=s,e=>{console.error(e);o.bad=1});return o})()},
