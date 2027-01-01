@@ -1562,9 +1562,9 @@ Object.defineProperties(FX,Object.getOwnPropertyDescriptors({T,R,B,load:get,scen
  flyTo(pos,to){view='';const s0=new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),s1=new T.Spherical().setFromVector3(pos.clone().sub(to));while(s1.theta-s0.theta>Math.PI)s1.theta-=6.28319;while(s1.theta-s0.theta<-Math.PI)s1.theta+=6.28319;fly={t:0,s0,s1,a:ctl.target.clone(),b:to.clone(),up:cam.up.clone()}},
 get flying(){return!!fly},hold(on){if(on){FX._was=playing;playing=false;mode.rate=0;icon()}else if(FX._was){playing=true;icon()}},seek(x){const m=mode;m.t=m===mv.walk?Math.max(0,Math.floor(m.t)+x):mod(x);if(m===mv.walk)start=Math.floor(m.t*2)-9}}));
 setLook(1,0);await R.compileAsync(scene,cam);setLook(0,1);await R.compileAsync(scene,cam);setLook(0,0);await R.compileAsync(scene,cam);GL.draw(cam,0);draw();
-// every picture is drawn once, on a single pixel, while the page is still loading: half dressed, so that skin, clothes and muscles are all there
+// every picture is drawn once, on a single pixel, while the page is still loading: half dressed, so that skin, clothes and muscles are all there (not the solver's clothes: without their data the card stood still for a second later on)
 await Promise.all([shadowsAhead([...SKIN.mesh,...SOLV.mesh]),GL.ahead()]);
-{const x=SKIN.x,m=U.uMix.value;SKIN.x=.7;U.uMix.value=.5;R.setScissor(0,0,1,1);R.setScissorTest(true);draw();R.setScissorTest(false);SKIN.x=x;U.uMix.value=m}draw();$('load').classList.add('off');FX.hooks.ready?.();requestAnimationFrame(n=>{t0=n;frame(n)});
+{const x=SKIN.x;SKIN.x=.7;R.setScissor(0,0,1,1);R.setScissorTest(true);draw();R.setScissorTest(false);SKIN.x=x}draw();$('load').classList.add('off');FX.hooks.ready?.();requestAnimationFrame(n=>{t0=n;frame(n)});
 
 
 
