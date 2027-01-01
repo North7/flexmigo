@@ -548,6 +548,8 @@ function*solvedCloth(H,f){const q=H.Q.length/H.nf,Q=H.Q.subarray(f*q,f*q+q),TW=H
 // It is a second or two of sums in all, so there is one queue, a few thousandths of a second of it in every frame (the two above can stop anywhere they say yield): first what is on show now, and nothing for a
 // movement that has been left. (A worker was tried: on a busy computer it came last in line, and the page stood still for a second when the movement changed.)
 const UNPACK={q:[],drop(own){this.q=this.q.filter(j=>j.own!==own)},add(own,rank,live,H,done){this.q.push({own,rank,live,H,done,f:0,it:null});this.q.sort((a,b)=>a.rank-b.rank)},
+  // a share of the frame: where frames are long there are few of them, and with a fixed time the clothes came many seconds late
+  avg:16,share(dt,[part,lo,hi]){this.avg+=(dt-this.avg)*.1;if(this.q.length)this.step(clamp(this.avg*part,lo,hi))},
   step(ms){const t=performance.now();do{const j=this.q.find(j=>j.own.hold>t&&j.live())||this.q.find(j=>j.live());if(!j)return;j.it||=(j.H.M?pageCloth:solvedCloth)(j.H,j.f);if(!j.it.next().done)continue;j.it=null;if(++j.f===j.H.nf){this.q.splice(this.q.indexOf(j),1);j.done(j.H.data)}}while(performance.now()-t<ms)}};
 // where every bone is at each kept moment, twelve numbers a bone
 const bonesAt=(nf,at,S,Q=new Float32Array(nf*NB*12),mt=new T.Matrix4)=>{for(let f=0;f<nf;f++){const P=at(f);for(let b=0;b<NB;b++){const c=C0[b],e=m4.compose(P[b].p,P[b].q,S?S[b]:one).multiply(mt.makeTranslation(-c.x,-c.y,-c.z)).elements,o=(f*NB+b)*12;for(let r=0;r<3;r++)for(let q=0;q<4;q++)Q[o+r*4+q]=e[q*4+r]}}return Q};
@@ -1529,7 +1531,7 @@ function move(dt){const stop=m=>{m.rate*=Math.exp(-dt*14)};if(!Z&&mode!==A){Z=mo
 function step(dt){if(VN&&Math.hypot(VT[0]-VN[0],VT[1]-VN[1])>.2){const g=1-Math.exp(-dt*7);VN[0]+=(VT[0]-VN[0])*g;VN[1]+=(VT[1]-VN[1])*g;cam.setViewOffset(VN[2],VN[3],VN[0],VN[1],VN[2],VN[3])}const to=(a,b)=>reduce?b:a+Math.sign(b-a)*Math.min(Math.abs(b-a),dt/.7);lk=to(lk,lkTo);tn=to(tn,tnTo);SKIN.x=to(SKIN.x,worn()?SKIN.to:0);NET.step(dt);move(dt);
   for(const l of LAYERS){l.v+=((l.to-l.x)*38-l.v*12.5)*dt;l.x+=l.v*dt;if(reduce){l.x=l.to;l.v=0}l.cut.value=l.x;const on=l.x<.34;l.mesh.visible=l.pick.visible=l.on=on}U.uOut.value=LAYERS[2].cut.value;
   if(fly){fly.t=Math.min(1,fly.t+dt/.9);const e=reduce?1:fly.t<.5?4*fly.t**3:1-(2-2*fly.t)**3/2,L=T.MathUtils.lerp,s=new T.Spherical(L(fly.s0.radius,fly.s1.radius,e),L(fly.s0.phi,fly.s1.phi,e),L(fly.s0.theta,fly.s1.theta,e));ctl.target.lerpVectors(fly.a,fly.b,e);cam.position.setFromSpherical(s).add(ctl.target);cam.up.copy(fly.up).lerp(new T.Vector3(0,1,0),e).normalize();if(fly.t>=1||reduce)fly=null}
-  ctl.update();pose();clothPose();SOLV.step(dt);clothWork();UNPACK.step(layHeld||want!==mode&&dressed?16:SKIN.to>.5?8:7);gu.uZ.value=(mv.walk.t*D.stride)%.5;FLOOR.step(dt);drawPrints(mv.walk.t);equip();ui()}
+  ctl.update();pose();clothPose();SOLV.step(dt);clothWork();UNPACK.share(dt*1000,layHeld||want!==mode&&dressed?[.5,16,24]:SKIN.to>.5?[.45,8,16]:[.35,7,12]);gu.uZ.value=(mv.walk.t*D.stride)%.5;FLOOR.step(dt);drawPrints(mv.walk.t);equip();ui()}
 function frame(now){const dt=Math.min(.05,(now-t0)/1000);const real=now-t0;t0=now;step(dt);draw();
   if(cnt<60){cnt++;if(cnt>10)acc+=real;if(cnt===60&&acc/50>26){key.shadow.mapSize.set(1024,1024);key.shadow.map?.dispose();key.shadow.map=null;R.setPixelRatio(Math.min(R.getPixelRatio(),1.25));GL.low=true}}
   requestAnimationFrame(frame)}
