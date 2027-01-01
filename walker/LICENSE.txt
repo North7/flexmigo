@@ -15,6 +15,9 @@ On 2027-01-01 the muscles were resized by us: the man 1.2 times, the woman 1.0 t
 shell.bin (see-through outline of the muscle view), CC BY-SA 4.0: computed by us from the muscles and bones in body.bin.
 It is not a scan of a person; the thickness of skin and fat is an estimate.
 
+net.bin (the net view), CC BY-SA 4.0: a new surface computed by us around the muscles and bones in body.bin, with the hands wrapped round skin.bin (CC0),
+and divided into even quads with QuadriFlow in Blender.
+
 skin.bin (body outline), CC0 1.0: MakeHuman base mesh, targets, rig and weights from
 github.com/makehumancommunity/mpfb2, commit a83311234c1831abb8909d4b1f47672d760f1f0b.
 Changes: head removed, posed and scaled to our rig, weights mapped to 21 bones, smoothed, simplified, repacked.

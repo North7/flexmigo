@@ -5,7 +5,7 @@
 An interactive 3D body that shows which muscles work, and which are being stretched, in 103 gym, yoga and stretching movements, for a male and a female body, right in the browser.
 
 - 103 個動作（健身、瑜伽、拉伸），男女兩種身體
-- 五種畫面：外觀、圖解、寫實、透視、骨骼
+- 六種畫面：外觀、圖解、寫實、透視、骨骼、網格
 - 每塊肌肉標示主力、輔助或穩定；有肌電研究的用實測值，沒有的用力學推算，只寫等級
 
 線上版：https://flexmigo.aronlab.dev
@@ -39,7 +39,7 @@ cd walker && python3 -m http.server 8000
 
 不同部分的授權不同，完整來源、作者和改動寫在 [walker/LICENSE.txt](walker/LICENSE.txt)：
 
-- 人體肌肉骨骼 `walker/body.bin`，以及由它算出來的 `walker/shell.bin`、`walker/fem.bin`、`walker/handb.bin`：**CC BY-SA 4.0**。改自 [Écorché](https://github.com/Charleeh/ecorche)，它以 BodyParts3D（© The Database Center for Life Science，CC BY 4.0）為基礎
+- 人體肌肉骨骼 `walker/body.bin`，以及由它算出來的 `walker/shell.bin`、`walker/fem.bin`、`walker/handb.bin`、`walker/net.bin`：**CC BY-SA 4.0**。改自 [Écorché](https://github.com/Charleeh/ecorche)，它以 BodyParts3D（© The Database Center for Life Science，CC BY 4.0）為基礎
 - 皮膚 `walker/skin.bin`：CC0，來自 MakeHuman／MPFB2
 - 衣服版型：GarmentCode，MIT；three.js：MIT
 - 肌電和步態資料：CC0 或 CC BY，逐項列在 LICENSE.txt 和頁面的來源說明

@@ -1,0 +1,14 @@
+const w=window.__w,T=FX.T,R=FX.R,cam=FX.cam,S=340,cols=14,gl=R.getContext();
+export async function run(k){const ids=FX.MV.map(m=>m.id),tile=180,rows=Math.ceil(ids.length*2/cols),M=document.createElement('canvas');M.width=cols*tile;M.height=rows*tile;const g=M.getContext('2d');g.font='15px sans-serif';
+ requestAnimationFrame=()=>0;await w8(100);const net=[],old=[],never=[];FX.scene.traverse(o=>{const q=o.material?.customProgramCacheKey?.()||'';if(/^net/.test(q))net.push(o);else if(/^(ink|shell)/.test(q))never.push(o);else if(/^(bone|flesh)/.test(q))old.push(o);if(o.isDirectionalLight)o.castShadow=false});for(const o of never)o.layers.mask=0;
+ const px=()=>{const b=new Uint8Array(S*S*4);gl.readPixels(0,0,S,S,gl.RGBA,gl.UNSIGNED_BYTE,b);return b},mask=(a,b)=>{const m=new Uint8Array(S*S);for(let i=0;i<S*S;i++)m[i]=Math.abs(a[i*4]-b[i*4])+Math.abs(a[i*4+1]-b[i*4+1])+Math.abs(a[i*4+2]-b[i*4+2])>10?1:0;return m};
+ const dil=(m,r)=>{let a=m;for(let n=0;n<r;n++){const b=a.slice();for(let y=1;y<S-1;y++)for(let x=1;x<S-1;x++){const i=y*S+x;if(a[i-1]|a[i+1]|a[i-S]|a[i+S])b[i]=1}a=b}return a},out=[];let n=0;
+ for(const id of ids){await w.show(id,.5);w.pause();for(const[t,az]of[[.5,.55],[.16,3.5]]){const m=FX.mv[id];for(let i=0;i<22;i++){m.t=t;w.step(.033)}
+   const B=w.B,c=FX.D.c0,at=b=>new T.Vector3(...c[b]).applyMatrix4(FX.U.uB.value[b]),to=at(B.pelvis??0).add(at(B.thorax??1)).multiplyScalar(.5),d=3.9,el=.18;
+   const shot=()=>{R.setPixelRatio(1);R.setSize(S,S,false);cam.clearViewOffset();cam.aspect=1;cam.up.set(0,1,0);cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(d).add(to);cam.lookAt(to);cam.updateProjectionMatrix();cam.updateMatrixWorld();FX.U.uRes?.value.set(S,S);w.draw()};
+   FX.U.uSel.value=-9;const show=(a,b)=>{for(const o of net)o.layers.mask=a;for(const o of old)o.layers.mask=b};
+   show(1,0);shot();const A=px();const x=n%cols*tile,y=Math.floor(n/cols)*tile;g.drawImage(R.domElement,0,0,S,S,x,y,tile,tile);g.fillStyle='#fff';g.fillText(id,x+5,y+16);
+   show(0,0);shot();const Z=px(),mn=mask(A,Z);FX.net(false);for(let i=0;i<22;i++){m.t=t;w.step(.033)}show(0,1);shot();const Y=px();show(0,0);shot();const mo=mask(Y,px());FX.net(true);
+   const a=dil(mo,4),b=dil(mn,4);let p=0,q=0,s=0;for(let i=0;i<S*S;i++){p+=mn[i]&!a[i];q+=mo[i]&!b[i];s+=mo[i]}out.push([id,t,p,q,s]);{let bx=0,by=0,br=0;const E=new Uint8Array(S*S);for(let i=0;i<S*S;i++)E[i]=(mn[i]&!a[i])|(mo[i]&!b[i]);for(let y=8;y<S-8;y+=8)for(let x=8;x<S-8;x+=8){let c=0;for(let v=-8;v<8;v++)for(let u=-8;u<8;u++)c+=E[(y+v)*S+x+u];if(c>br){br=c;bx=x;by=S-y}}out[out.length-1].push(br,bx,by)}n++}
+  if(n%20===0)await w8(1)}
+ const b=await new Promise(r=>M.toBlob(r,'image/jpeg',.9));await fetch('/sw'+k+'.jpg',{method:'POST',body:b});await fetch('/sw'+k+'.json',{method:'POST',body:JSON.stringify(out)});return n}
