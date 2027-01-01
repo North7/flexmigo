@@ -107,5 +107,9 @@ plantar:['扳的是腳趾，不是整個腳掌','AAFP','https://www.aafp.org/pub
 calfwall:['後腳跟踩住地，膝蓋伸直','英國皇家骨科醫院','https://roh.nhs.uk/services-information/foot-and-ankle/calf-stretching'],
 doorway:['肩膀放低，胸口往前送','Harvard Health','https://www.harvardhealth.org/staying-healthy/4-stretches-to-keep-your-shoulders-in-shape'],
 neckside:['肩膀放低不動，手不要用力拉頭','UMass','https://www.ummhealth.org/health-library/head-tilt-upper-trapezius-stretch'],
-quadstand:['身體站直，腰不要往後彎','美國骨科醫學會','https://www.orthoinfo.org/en/recovery/knee-conditioning-program/']
+quadstand:['身體站直，腰不要往後彎','美國骨科醫學會','https://www.orthoinfo.org/en/recovery/knee-conditioning-program/'],
+wristflex:['手肘伸長，但不要鎖死','美國骨科醫學會','https://orthoinfo.aaos.org/globalassets/pdfs/2024-therapeutic-exercise-program-for-radial-tunnel-syndrome.pdf'],
+crossarm:['手扣在上臂，不要壓手肘','美國骨科醫學會','https://www.orthoinfo.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/'],
+triover:['肩膀放低，手輕輕壓就好','ACE','https://www.acefitness.org/resources/everyone/exercise-library/174/overhead-triceps-stretch/'],
+sidebend:['正正往旁邊彎，身體不要扭轉','Cedars-Sinai','https://www.cedars-sinai.org/health-topics/the-side-bend-stretch-a-gentle-exercise']
 };

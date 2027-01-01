@@ -37,7 +37,7 @@ function rowsOf(m){const ix=IX[m.id]||{},out=[];G.forEach((g,i)=>{const d=FX.dat
 function val(r,m,s,p){const d=r.d;if(d.na)return{v:0,t:'算不準',w:1};const a=FX.at(d.c,(p??m.t)+(m.two?s*.5:0));if(r.k==='str')return{v:a*d.v*(s?d.r:d.l)*100,t:d.lv,w:1,s:1};
   if(r.k==='pct'){let v=a*d.m;v*=(s?d.r:d.l)??(m.solo&&s?m.solo:1);return d.lv?{v,t:d.inf?'沒有實測':d.lv,w:1}:{v,t:(d.est?'約 ':'')+Math.round(v),u:1}}
   if(r.k==='tiny')return{v:2+3*a,t:'很低',w:1};return{v:a*40,t:d.tier||'時機',w:1,b:1}}
-const midOf=m=>({walk:.61,lunge:.5,catcow:.5,child:.5,hipflexor:.5,hamstring:.5,figure4:.5,plantar:.5,calfwall:.5,doorway:.5,neckside:.5,quadstand:.5,lowlunge:0.5,triangle:0.5,sideangle:0.5,chaturanga:0.5,boat:0.5,pigeon:0.57,seatedfold:0.5,camel:0.5,mountain:0.5,forwardfold:0.57,butterfly:0.5,seatedtwist:0.5,highlunge:0.5,savasana:0.5}[m.id]||.46),axOf=m=>AXL[m.id]||['站直','最低點','站直'];
+const midOf=m=>({walk:.61,lunge:.5,catcow:.5,child:.5,hipflexor:.5,hamstring:.5,figure4:.5,plantar:.5,calfwall:.5,doorway:.5,neckside:.5,quadstand:.5,wristflex:.5,crossarm:.5,triover:.5,sidebend:.5,lowlunge:0.5,triangle:0.5,sideangle:0.5,chaturanga:0.5,boat:0.5,pigeon:0.57,seatedfold:0.5,camel:0.5,mountain:0.5,forwardfold:0.57,butterfly:0.5,seatedtwist:0.5,highlunge:0.5,savasana:0.5}[m.id]||.46),axOf=m=>AXL[m.id]||['站直','最低點','站直'];
 const grad=(r,m,s)=>{const a=[];for(let i=0;i<=30;i++){const x=val(r,m,s,i/30);a.push((x.s?`color-mix(in srgb,var(--str) ${Math.round(x.v)}%,transparent)`:x.b?`color-mix(in srgb,var(--dim) ${Math.round(x.v*2)}%,transparent)`:ramp(x.v,.14+.86*clamp(x.v/38)))+` ${(i/30*100).toFixed(1)}%`)}return`linear-gradient(90deg,${a.join()})`};
 
 let cur=null,live=[],sided=false;
