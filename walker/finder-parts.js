@@ -61,9 +61,9 @@ export const PARTS=[
  lunge:{key:.25,env:t=>Math.sin(2*Math.PI*t)**2,bad(P,k){arch(P,-.5*k)},no:'蹲下去時，上身往前倒',ok:'上身直直往下，不往前倒',src:NSCA,az:1.5,el:.06,w:1.7,h:1.95},
  sideplank:{key:.5,env:()=>1,bad(P,k){hips(P,V(0,-.11*k,0))},no:'腰沒撐住，屁股往下掉',ok:'頭到腳一直線，撐不住就休息',src:['NASM',NASM+'side-plank'],az:0,el:.1,w:2.1}}},
 // ==================== 膝蓋：會痠，蹲淺一點，多練臀和髖外側；股四頭肌還是要練
-{name:'膝蓋',days:'fxKneeDays',dot:['shankL',.072,.47,.05],ring:id=>(/splitsquat|tree|calfwall|hamstring/.test(id)?'L':'LR').split('').map(s=>['shank'+s,s==='L'?.072:-.072,.475,.03]),any:1,rad:.11,cam:[.62,-.42,1.2,.6],
- set:(home,sore)=>[['鬆開',['calfwall','hamstring']],['練穩',['tree','sideplank']],['練強',home?sore?['bridge']:['splitsquat','bridge']:sore?['press','hipabd']:['bsquat','splitsquat','hipabd']]],
- num:id=>({calfwall:str('拉長小腿'),hamstring:str('拉長腿後'),press:'放到一半'})[id]||(/sideplank|hipabd/.test(id)?pct(id,'gm','臀側'):id==='bridge'?pct(id,'gx','臀'):pct(id,'vl','腿前')),
+{name:'膝蓋',days:'fxKneeDays',dot:['shankL',.072,.47,.05],ring:id=>(/splitsquat|tree|calfwall|hamstring|quadstand/.test(id)?'L':'LR').split('').map(s=>['shank'+s,s==='L'?.072:-.072,.475,.03]),any:1,rad:.11,cam:[.62,-.42,1.2,.6],
+ set:(home,sore)=>[['鬆開',['calfwall','hamstring','quadstand']],['練穩',['tree','sideplank']],['練強',home?sore?['bridge']:['splitsquat','bridge']:sore?['press','hipabd']:['bsquat','splitsquat','hipabd']]],
+ num:id=>({calfwall:str('拉長小腿'),hamstring:str('拉長腿後'),quadstand:str('拉長腿前'),press:'放到一半'})[id]||(/sideplank|hipabd/.test(id)?pct(id,'gm','臀側'):id==='bridge'?pct(id,'gx','臀'):pct(id,'vl','腿前')),
  foot:(home,sore)=>sore?'更痛就停，去看醫生。':home?'後腳放在不會滑的椅子上。':'練強每週至少 2 天。',
  askT:'膝蓋痠的同時，有這些嗎？',
  ask:[[['腿又腫又痛，還會喘或胸口痛','er'],['很痛，或完全不能踩','now'],['很腫，或形狀變了','now'],['發燒，膝蓋又紅又熱','now'],['單邊小腿或大腿抽痛、腫起來','now']],
@@ -74,6 +74,7 @@ export const PARTS=[
  M:{
  calfwall:{key:.5,env:t=>sm(.1,.35,t)*(1-sm(.7,.92,t)),dim:.8,bad(P,k){heel(P,'L',.5*k)},no:'後腳跟離地，小腿沒拉到',ok:'後腳跟踩住地，膝蓋伸直',src:['英國皇家骨科醫院','https://roh.nhs.uk/services-information/foot-and-ankle/calf-stretching'],az:1.25,el:.06,w:1.6,h:1.95},
  hamstring:{key:.5,env:t=>sm(.1,.35,t)*(1-sm(.7,.92,t)),dim:.8,bad(P,k){flex(P,'L',.95*k)},no:'膝蓋彎掉，大腿後側沒拉到',ok:'抬起的腿伸直，手拉大腿，不拉膝蓋',src:['NHS',hs('live-well/exercise/how-to-stretch-after-exercising/')],az:1.5,el:.08,w:2.1,h:1.2,z:-.42},
+ quadstand:{key:.5,env:t=>sm(.2,.4,t)*(1-sm(.62,.8,t)),dim:.7,bad(P,k){arch(P,.36*k,1)},no:'腰往後彎，大腿前側沒拉到',ok:'身體站直，腳跟慢慢拉向屁股',src:['美國骨科醫學會','https://www.orthoinfo.org/en/recovery/knee-conditioning-program/'],az:1.45,el:.06,w:1.5,h:1.95},
  tree:{key:.5,env:t=>sm(.16,.34,t)*(1-sm(.66,.84,t)),bad(P,k){lean(P,'L',.13*k,.24*k)},no:'屁股往外頂，骨盆歪一邊',ok:'骨盆擺平，站直的腿踩穩',src:['Yoga Journal','https://www.yogajournal.com/poses/tree-pose-2/'],az:0,el:.05,w:1.3,h:2.05,y:.98},
  sideplank:{key:.5,env:()=>1,bad(P,k){hips(P,V(0,-.11*k,0))},no:'屁股往下掉，髖外側沒撐住',ok:'頭到腳一直線，撐不住就休息',src:['NASM',NASM+'side-plank'],az:0,el:.1,w:2.1},
  bsquat:{key:.5,env:low,bad(P,k){knees(P,.35*k)},no:'蹲下去時，膝蓋往內夾',ok:'膝蓋對準腳尖的方向',src:['Stronger by Science','https://www.strongerbyscience.com/how-to-squat/'],az:.2,el:.08,w:1.4,h:1.95},
