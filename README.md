@@ -5,7 +5,7 @@
 An interactive 3D body that shows which muscles work, and which are being stretched, in 103 gym, yoga and stretching movements, for a male and a female body, right in the browser.
 
 - 103 個動作（健身、瑜伽、拉伸），男女兩種身體
-- 六種畫面：外觀、圖解、寫實、透視、骨骼、網格
+- 六種畫面：外觀、寫實、圖解、網格、透視、骨骼
 - 每塊肌肉標示主力、輔助或穩定；有肌電研究的用實測值，沒有的用力學推算，只寫等級
 
 線上版：https://flexmigo.aronlab.dev

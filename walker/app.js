@@ -513,21 +513,22 @@ function clothGeo(){const M=CLO,B=new Uint8Array(clothBuf),n=M.count,dec=k=>{con
   return[[0,M.shorts],[M.shorts,m-M.shorts]].map(([s,k])=>{const g=new T.BufferGeometry();for(const q in at)g.setAttribute(q,at[q]);g.setIndex(new T.BufferAttribute(ix.subarray(s,s+k),1));return g})}
 // each movement brings its own moving shapes; walking and squatting share one file
 function clothBlock(M,buf,from,nf){const B=new Uint8Array(buf),n=CLO.count,dec=k=>{const[o,l,st]=M[k],t=new Uint8Array(n*st);T.MeshoptDecoder.decodeVertexBuffer(t,n,st,B.subarray(o,o+l));return new Int8Array(t.buffer)};
-  return{k:M.k,kc:M.kc,nf,tk:M.tk||null,co:M.co.slice(from,from+nf),cc:M.cc.slice(from,from+nf),cs:M.c[2],b:Array.from({length:Math.ceil(M.k*3/60)},(_,i)=>dec('b'+i)),c:dec('c'),done:0,tex:null,data:null}}
+  return{k:M.k,kc:M.kc,nf,tk:M.tk||null,co:M.co.slice(from,from+nf),cc:M.cc.slice(from,from+nf),cs:M.c[2],b:Array.from({length:Math.ceil(M.k*3/60)},(_,i)=>dec('b'+i)),c:dec('c'),busy:0,tex:null}}
 // (the cloth's offset from where the bones alone would put it is kept in 14 bits: steps of 0.08 mm reach 65 cm. Until 2026-12-31 it was 0.04 mm and 33 cm, and a hem that hung further than that from a thigh in a deep wide squat wrapped round to the other side: needles off the back of the shirt in the sumo deadlift)
 // unpack one moment: add up the moving shapes, stand the cloth on the posed bones, take its normals there and turn them back
-function clothFrame(v,f){const M=CLO,H=v.cloth;H.data||=new Int16Array(256*CLO.h*4*H.nf);const n=M.count,K=H.k,R=M.R||=new Float32Array(n*3),X=M.X||=new Float32Array(n*3),N=M.N||=new Float32Array(n*3),Z=M.Z||=new Float32Array(n),Q=M.Q||=new Float32Array(NB*12),co=H.co[f],cc=H.cc[f];R.fill(0);N.fill(0);
-  for(let i=0;i<n;i++){let x=0,y=0,z=0;for(let k=0;k<K;k++){const j=k*3,b=H.b[j/60|0],e=i*(b.length/n)+j%60,w=co[k];x+=b[e]*w;y+=b[e+1]*w;z+=b[e+2]*w}R[i*3]=x;R[i*3+1]=y;R[i*3+2]=z;let s=H.c[i*H.cs]/127;for(let k=0;k<H.kc;k++)s+=H.c[i*H.cs+1+k]*cc[k];Z[i]=clamp(s)}
-  const P=sample(v.frames,H.tk?H.tk[f]:f/H.nf,M.ps||=newPose());for(let b=0;b<NB;b++){const c=C0[b],e=m4.compose(P[b].p,P[b].q,one).multiply(new T.Matrix4().makeTranslation(-c.x,-c.y,-c.z)).elements;for(let r=0;r<3;r++)for(let q=0;q<4;q++)Q[b*12+r*4+q]=e[q*4+r]}
-  const B=new Float32Array(12),blend=i=>{B.fill(0);for(let q=0;q<4;q++){const w=M.W[i*4+q]/255;if(w){const b=M.J[i*4+q]*12;for(let t=0;t<12;t++)B[t]+=Q[b+t]*w}}};
-  for(let i=0;i<n;i++){blend(i);const x=M.P[i*4]*1e-4+R[i*3],y=M.P[i*4+1]*1e-4+R[i*3+1],z=M.P[i*4+2]*1e-4+R[i*3+2];for(let r=0;r<3;r++)X[i*3+r]=B[r*4]*x+B[r*4+1]*y+B[r*4+2]*z+B[r*4+3]}
-  const ix=M.ix;for(let t=0;t<ix.length;t+=3){const a=ix[t]*3,b=ix[t+1]*3,c=ix[t+2]*3,ux=X[b]-X[a],uy=X[b+1]-X[a+1],uz=X[b+2]-X[a+2],vx=X[c]-X[a],vy=X[c+1]-X[a+1],vz=X[c+2]-X[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const q of[a,b,c]){N[q]+=x;N[q+1]+=y;N[q+2]+=z}}
-  const O=H.data,o0=f*256*M.h*4,rd=Math.round;for(let i=0;i<n;i++){blend(i);const a=N[i*3],b=N[i*3+1],c=N[i*3+2];let x=B[0]*a+B[4]*b+B[8]*c,y=B[1]*a+B[5]*b+B[9]*c,z=B[2]*a+B[6]*b+B[10]*c;const s=Math.abs(x)+Math.abs(y)+Math.abs(z)||1;x/=s;y/=s;if(z<0){const t=x;x=(1-Math.abs(y))*(t<0?-1:1);y=(1-Math.abs(t))*(y<0?-1:1)}
-    const o=o0+i*4,g=rd(Z[i]*63);O[o]=rd(R[i*3]*12500)<<2|g>>4;O[o+1]=rd(R[i*3+1]*12500)<<2|g>>2&3;O[o+2]=rd(R[i*3+2]*12500)<<2|g&3;O[o+3]=rd(x*127)<<8|rd(y*127)&255}}
-// what the camera needs first is unpacked first, a few moments at a time, so the page never stalls
-function clothWork(ms){const t=performance.now();for(const v of[...new Set([Z||A,A,want])]){const H=v?.cloth;if(!H||H.tex)continue;while(H.done<H.nf){if(performance.now()-t>=ms)return;clothFrame(v,H.done++)}
-  const x=H.tex=new T.DataArrayTexture(H.data,256,CLO.h,H.nf);x.format=T.RGBAIntegerFormat;x.type=T.ShortType;x.internalFormat='RGBA16I';x.needsUpdate=true;H.data=null;x.onUpdate=()=>{x.image.data=null;x.onUpdate=null};H.used=t;
-  const old=MV.filter(m=>m.cloth?.tex&&m!==A&&m!==Z&&m!==want).sort((a,b)=>a.cloth.used-b.cloth.used);while(old.length>2){const o=old.shift().cloth;o.tex.dispose();o.tex=null;o.done=0}return}}
+// the sums themselves are in cloth.js, which runs beside the page: two lines of work, one for the page's own clothes and one for the solver's
+const UNPACK=(()=>{const W=[],wait={};let n=0,mod=null;const slow=async(H,idle)=>{const{unpack}=await(mod||=import('./cloth.js'));for(let f=0;f<H.nf;){const t=performance.now();while(f<H.nf&&performance.now()-t<5)unpack(H,f++);await new Promise(r=>requestAnimationFrame(r))}return H.data};
+  const on=i=>{if(W[i]!==undefined)return W[i];try{const w=W[i]=new Worker(new URL('./cloth.js',import.meta.url),{type:'module'});w.onmessage=e=>{const{id,data,bad}=e.data,q=wait[id];delete wait[id];bad?q.no(Error(bad)):q.ok(data)};w.onerror=e=>{e.preventDefault?.();W[i]=null;for(const k in wait)if(wait[k].i===i){const q=wait[k];delete wait[k];slow(q.H).then(q.ok,q.no)}}}catch{W[i]=null}return W[i]};
+  return(i,H)=>{const w=on(i);return w?new Promise((ok,no)=>{const id=++n;wait[id]={ok,no,i,H};w.postMessage({id,H})}):slow(H)}})();
+// where every bone is at each kept moment, twelve numbers a bone
+const bonesAt=(nf,at,S,Q=new Float32Array(nf*NB*12),mt=new T.Matrix4)=>{for(let f=0;f<nf;f++){const P=at(f);for(let b=0;b<NB;b++){const c=C0[b],e=m4.compose(P[b].p,P[b].q,S?S[b]:one).multiply(mt.makeTranslation(-c.x,-c.y,-c.z)).elements,o=(f*NB+b)*12;for(let r=0;r<3;r++)for(let q=0;q<4;q++)Q[o+r*4+q]=e[q*4+r]}}return Q};
+// and onto the graphics card a megabyte a frame: all of it at once (up to 28 MB) held up the next frame
+const layered=async(data,h,nf)=>{const x=new T.DataArrayTexture(data,256,h,nf),n=Math.max(1,Math.floor(1e6/(256*h*8)));x.format=T.RGBAIntegerFormat;x.type=T.ShortType;x.internalFormat='RGBA16I';
+  for(let f=0;f<nf;){for(const e=Math.min(nf,f+n);f<e;f++)x.addLayerUpdate(f);x.needsUpdate=true;R.initTexture(x);await new Promise(r=>requestAnimationFrame(r))}x.image.data=null;return x};
+// what the camera needs first is unpacked first, one movement at a time
+function clothWork(){for(const v of[...new Set([Z||A,A,want])]){const H=v?.cloth;if(!H||H.tex||H.bad)continue;if(MV.some(m=>m.cloth?.busy))return;H.busy=1;const M=CLO,ps=M.ps||=newPose(),{P,J,W,ix,h,count}=M,{k,kc,nf,co,cc,cs,b,c}=H;
+  UNPACK(0,{M:{P,J,W,ix,h,count},k,kc,nf,co,cc,cs,b,c,Q:bonesAt(nf,f=>sample(v.frames,H.tk?H.tk[f]:f/nf,ps))}).then(d=>layered(d,h,nf)).then(x=>{H.busy=0;H.tex=x;H.used=performance.now();
+    const old=MV.filter(m=>m.cloth?.tex&&m!==v&&m!==A&&m!==Z&&m!==want).sort((a,b)=>a.cloth.used-b.cloth.used);while(old.length>2){const o=old.shift().cloth;o.tex.dispose();o.tex=null}},e=>{H.busy=0;H.bad=1;console.error(e)});return}}
 const worn=()=>!!(A.cloth?.tex&&(!Z||Z.cloth?.tex));
 // kept moments of cloth are spread by how fast the body moves (tk: when each one is), or evenly when nothing moves fast
 function clothPose(){shellPush();const f=v=>{const H=v.cloth,n=H.nf,t=mod(v.t),K=H.tk;if(K){let a=0,b=n;while(b-a>1){const m=a+b>>1;K[m]<=t?a=m:b=m}const e=b<n?K[b]:1;return[a,b%n,(t-K[a])/(e-K[a])]}const w=t*n,i=Math.floor(w);return[i%n,(i+1)%n,w-i]};if(!worn())return;const a=f(A);U.uClo.value=A.cloth.tex;U.uClo2.value=(Z||A).cloth.tex;U.uCa.value.set(...a,0);if(Z)U.uCb.value.set(ease(blend),...f(Z));else U.uCb.value.set(0,0,0,0);wearHid(A,Z||A)}
@@ -1411,7 +1412,7 @@ const GL=(()=>{const o={type:T.HalfFloatType,depthBuffer:false,generateMipmaps:f
   // night: light adds up without ever burning out. Day: paper cannot get brighter, so the halo tints it
   const C_=mk('uniform sampler2D b;uniform float k,day;float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.545);}void main(){vec3 c=texture2D(a,v).rgb*k;c*=1.-.90*texture2D(b,v).a;float m=max(c.r,max(c.g,c.b));vec3 t=pow(1.-exp(-c),vec3(1./2.2));float n=(h(gl_FragCoord.xy)-.5)/255.;float al=(1.-exp(-m*1.15))*.80;vec3 ink=pow(c/max(m,1e-4),vec3(1./2.2));gl_FragColor=day>.5?vec4(ink*al+n*al,al):vec4(max(t+n*step(.004,m),0.),max(t.r,max(t.g,t.b))*.0);}',U2(),{transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcColorFactor});
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),D_);quad.frustumCulled=false;qs.add(quad);const run=(m,t)=>{quad.material=m;R.setRenderTarget(t);R.render(qs,qc)};let w=0,h=0;
-  return{gain:[.85,1.0],low:false,draw(cam,k){R.getDrawingBufferSize(db);// the halo keeps its width on the body, whether the figure is small on a phone or fills the screen; steps, so a moving camera does not resize it all the time
+  return{gain:[.85,1.0],low:false,ahead:()=>ahead([[quad,black]],src,qc),draw(cam,k){R.getDrawingBufferSize(db);// the halo keeps its width on the body, whether the figure is small on a phone or fills the screen; steps, so a moving camera does not resize it all the time
     const hh=650*1.3**Math.round(Math.log(clamp(cam.position.distanceTo(ctl.target)/4.2,1,2.6))/Math.log(1.3)),q=Math.min(1,hh/db.y,Math.sqrt((this.low?.35e6:1e6)/(db.x*db.y))),W=Math.max(16,Math.round(db.x*q)),H=Math.max(16,Math.round(db.y*q));
     if(W!==w||H!==h){w=W;h=H;src.setSize(W,H);dn.forEach((t,i)=>t.setSize(Math.max(2,W>>i+1),Math.max(2,H>>i+1)));up.forEach((t,i)=>t.setSize(Math.max(2,W>>i+1),Math.max(2,H>>i+1)))}
     R.getClearColor(cc);const ca=R.getClearAlpha(),ac=R.autoClear,su=R.shadowMap.autoUpdate,ms=[...LAYERS.map(l=>[l.pick,l.glow]),[HEADM.pick,HEADM.glow]],was=ms.map(x=>x[0].material);
@@ -1421,9 +1422,13 @@ const GL=(()=>{const o={type:T.HalfFloatType,depthBuffer:false,generateMipmaps:f
     for(let i=2;i>=0;i--){U_.uniforms.a.value=s.texture;U_.uniforms.b.value=dn[i].texture;U_.uniforms.k.value=[.50,.36,.28][i];U_.uniforms.p.value.set(.5/s.width,.5/s.height);run(U_,up[i]);s=up[i]}
     const d=U.uDay.value>.5;C_.uniforms.a.value=s.texture;C_.uniforms.b.value=src.texture;C_.uniforms.k.value=k*this.gain[+d];C_.uniforms.day.value=+d;const f=d?T.OneMinusSrcAlphaFactor:T.OneMinusSrcColorFactor;if(C_.blendDst!==f){C_.blendDst=f;C_.needsUpdate=true}run(C_,null);
     R.autoClear=ac;R.shadowMap.autoUpdate=su;R.setClearColor(cc,ca)}}})();
+// What the lamp and the halo draw with is not part of the scene, so compileAsync(scene) does not see it: without this it was built in the middle of the first change of picture, and the page stood still meanwhile
+const ahead=(list,rt,c)=>{const s=new T.Scene,was=R.getRenderTarget();for(const[o,m]of list)s.add(new T.Mesh(o.geometry,m));R.setRenderTarget(rt);const p=R.compileAsync(s,c);R.setRenderTarget(was);return p},
+  ownShadow=o=>{const m=o.customDepthMaterial,a=o.material;m.side=a.side===T.DoubleSide?T.DoubleSide:a.side===T.FrontSide?T.BackSide:T.FrontSide;return[o,m]};
+const shadowsAhead=L=>ahead(L.filter(o=>o.customDepthMaterial).map(ownShadow),key.shadow.map,key.shadow.camera);
 // ---------- the sixth picture: one even net over the whole body (net.js, fetched when it is first chosen). It dissolves in over the illustration, which stays in place until the net covers it; then the muscles themselves are no longer drawn
 const NET={want:false,k:0,mesh:null,wait:null,v:{value:0},
-  load(){return this.wait||=(async()=>{const{make}=await import('./net.js'),L=await make({FX,patch,head:HEADM.mesh,uNet:this.v});await Promise.all(L.map(m=>R.compileAsync(m,cam,scene)));this.mesh=L})().catch(e=>{this.wait=null;throw e})},
+  load(){return this.wait||=(async()=>{const{make}=await import('./net.js'),L=await make({FX,patch,head:HEADM.mesh,uNet:this.v});await Promise.all([shadowsAhead(L),...L.map(m=>R.compileAsync(m,cam,scene))]);this.mesh=L})().catch(e=>{this.wait=null;throw e})},
   step(dt){const on=this.want&&this.mesh&&!dressed&&!FX.guest&&tnTo===1&&!lkTo&&LAYERS[2].to<0;this.k=reduce?+!!on:clamp(this.k+(on?1:-1)*dt/.6)},
   draw(){const k=this.v.value=ease(this.k),on=k>.002,full=k>.999;if(!this.mesh)return false;for(const m of this.mesh)m.visible=on;if(!on)return false;U.uInkW.value*=1-k;HEADM.ink.visible&&=!full;if(full){HEADM.mesh.visible=false;for(const l of LAYERS)l.mesh.visible=l.ink.visible=false}if(k>.5)for(const q of SKIN.shell)q.visible=false;return full}};
 function draw(cam_=cam){setLook(ease(lk),ease(tn));const sk=ease(SKIN.x);U.uSkin.value=sk;const mx=U.uMix.value;for(const q of[...SKIN.mesh,...SKIN.pre])q.visible=sk>.002&&mx<1;for(const q of SOLV.mesh)q.visible=sk>.002&&mx>0;for(const q of SKIN.shell)q.visible=sk<.998;if(FEM.geo){const f=FEM.on;for(const i of[1,2]){SKIN.mesh[i].visible&&=!f;SKIN.pre[i].visible&&=!f}for(const q of FEM.wear)q.visible=f&&sk>.002&&mx<1}const only=sk>.999&&lk<.001;for(const l of LAYERS){l.mesh.visible=l.on&&!only}for(const q of SKIN.mesh)q.castShadow=sk>.6&&mx<.5;for(const q of SOLV.mesh)q.castShadow=sk>.6&&mx>=.5&&q.colour;if(NET.draw())U.uVp.value.z=R.getPixelRatio();else if((tn>.001||lk<.999)&&sk<.999)drawIds(cam_);R.render(scene,cam_);const gl=(1-ease(tn))*(1-sk);if(gl>.004)GL.draw(cam_,gl)}
@@ -1474,7 +1479,7 @@ function freeBox(){if(window.FXbox)return window.FXbox();const m=innerWidth<=760
 // the figure glides to the middle of whatever space is free
 let VT,VN;
 new ResizeObserver(()=>{const v=Math.round(innerHeight-$('dock').getBoundingClientRect().top)+'px';if(document.body.style.getPropertyValue('--dk')===v)return;document.body.style.setProperty('--dk',v);size();if(view)goView(view)}).observe($('dock'));
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(3.2e6/(w*h))));R.setSize(w,h);cam.aspect=w/h;const f=freeBox(),cx=f.x+f.w/2,cy=(f.top+f.bot)/2;VT=[w/2-cx,h/2-cy,w,h];if(!VN||VN[2]!==w||VN[3]!==h||reduce)VN=[...VT];cam.setViewOffset(w,h,VN[0],VN[1],w,h);cam.updateProjectionMatrix();ctl.handleResize()}
+function size(){const w=innerWidth,h=innerHeight;const pr=Math.min(devicePixelRatio,2,Math.sqrt(3.2e6/(w*h))),sz=R.getSize(new T.Vector2);if(pr!==R.getPixelRatio())R.setPixelRatio(pr);if(sz.x!==w||sz.y!==h)R.setSize(w,h);cam.aspect=w/h;const f=freeBox(),cx=f.x+f.w/2,cy=(f.top+f.bot)/2;VT=[w/2-cx,h/2-cy,w,h];if(!VN||VN[2]!==w||VN[3]!==h||reduce)VN=[...VT];cam.setViewOffset(w,h,VN[0],VN[1],w,h);cam.updateProjectionMatrix();ctl.handleResize()}
 addEventListener('resize',()=>{size();goView('q',true);setView('q')});
 
 // ---------- tap a muscle
@@ -1495,7 +1500,7 @@ function move(dt){const stop=m=>{m.rate*=Math.exp(-dt*14)};if(!Z&&mode!==A){Z=mo
 function step(dt){if(VN&&Math.hypot(VT[0]-VN[0],VT[1]-VN[1])>.2){const g=1-Math.exp(-dt*7);VN[0]+=(VT[0]-VN[0])*g;VN[1]+=(VT[1]-VN[1])*g;cam.setViewOffset(VN[2],VN[3],VN[0],VN[1],VN[2],VN[3])}const to=(a,b)=>reduce?b:a+Math.sign(b-a)*Math.min(Math.abs(b-a),dt/.7);lk=to(lk,lkTo);tn=to(tn,tnTo);SKIN.x=to(SKIN.x,worn()?SKIN.to:0);NET.step(dt);move(dt);
   for(const l of LAYERS){l.v+=((l.to-l.x)*38-l.v*12.5)*dt;l.x+=l.v*dt;if(reduce){l.x=l.to;l.v=0}l.cut.value=l.x;const on=l.x<.34;l.mesh.visible=l.pick.visible=l.on=on}U.uOut.value=LAYERS[2].cut.value;
   if(fly){fly.t=Math.min(1,fly.t+dt/.9);const e=reduce?1:fly.t<.5?4*fly.t**3:1-(2-2*fly.t)**3/2,L=T.MathUtils.lerp,s=new T.Spherical(L(fly.s0.radius,fly.s1.radius,e),L(fly.s0.phi,fly.s1.phi,e),L(fly.s0.theta,fly.s1.theta,e));ctl.target.lerpVectors(fly.a,fly.b,e);cam.position.setFromSpherical(s).add(ctl.target);cam.up.copy(fly.up).lerp(new T.Vector3(0,1,0),e).normalize();if(fly.t>=1||reduce)fly=null}
-  ctl.update();pose();clothPose();SOLV.step(dt);clothWork(SKIN.to>.5?30:6);gu.uZ.value=(mv.walk.t*D.stride)%.5;FLOOR.step(dt);drawPrints(mv.walk.t);equip();ui()}
+  ctl.update();pose();clothPose();SOLV.step(dt);clothWork();gu.uZ.value=(mv.walk.t*D.stride)%.5;FLOOR.step(dt);drawPrints(mv.walk.t);equip();ui()}
 function frame(now){const dt=Math.min(.05,(now-t0)/1000);const real=now-t0;t0=now;step(dt);draw();
   if(cnt<60){cnt++;if(cnt>10)acc+=real;if(cnt===60&&acc/50>26){key.shadow.mapSize.set(1024,1024);key.shadow.map?.dispose();key.shadow.map=null;R.setPixelRatio(Math.min(R.getPixelRatio(),1.25));GL.low=true}}
   requestAnimationFrame(frame)}
@@ -1511,35 +1516,19 @@ const foreTurn=(P,o)=>{for(const i of[0,1]){const q=dq.copy(P[i?18:9].q).invert(
   const mpb=dec(bb,bm.map,sn),mi=new Uint16Array(sn*3),mw=new Float32Array(sn*3);for(let i=0;i<sn;i++){const o=i*bm.map[2];for(let q=0;q<3;q++)mi[i*3+q]=mpb[o+q*2]|mpb[o+q*2+1]<<8;const a=mpb[o+6]/255,b=mpb[o+7]/255;mw[i*3]=1-a-b;mw[i*3+1]=a;mw[i*3+2]=b}
   const SJ=dec(bb,bm.sj,sn),SW=dec(bb,bm.sw,sn),wNew=[new T.BufferAttribute(SJ,4),new T.BufferAttribute(SW,4,true)];
   const CP=new Float32Array(n*3);for(let i=0;i<n;i++)for(let q=0;q<3;q++)CP[i*3+q]=P[i*4+q];
-  const mk=(m,o)=>({...o,k:m.k,kc:m.kc||0,nf:m.nf,tk:mm.tk,co:m.co,cc:m.cc,nb:m.count,b:Array.from({length:Math.ceil(m.k*3/60)},(_,i)=>dec(mb,m['b'+i],m.count,Int8Array)),c:m.c&&dec(mb,m.c,m.count,Int8Array),cs:m.c?.[2],done:0,tex:null,data:null,ms:0});
+  const mk=(m,o)=>({...o,k:m.k,kc:m.kc||0,nf:m.nf,tk:mm.tk,co:m.co,cc:m.cc,nb:m.count,b:Array.from({length:Math.ceil(m.k*3/60)},(_,i)=>dec(mb,m['b'+i],m.count,Int8Array)),c:m.c&&dec(mb,m.c,m.count,Int8Array),cs:m.c?.[2],fem:!!fem,tex:null});
   const cloth=mk(mm.cloth,{n,P:CP,J:CJ,W:CW,ix,u:12500,pack:1}),skin=mk(mm.skin,{n:sn,P:SP,J:SJ,W:SW,ix:sg.index.array,u:50000,mi,mw,tw:1});for(const H of[cloth,skin])H.h=Math.ceil(H.n/256);
-  const ps=newPose(),Q=new Float32Array(NB*12);
+  const ps=newPose();
   if(!U.uSk.value){const d=new T.DataArrayTexture(new Int16Array(4),1,1,1);d.format=T.RGBAIntegerFormat;d.type=T.ShortType;d.internalFormat='RGBA16I';d.needsUpdate=true;U.uSk.value=d}
-  // forearm twist at this moment, and the two bone matrices turned part of the way (see skT in the shader)
-  const TW=[0,0],TA=new T.Matrix4,TB=new T.Matrix4,TR=new T.Matrix4,TX=new T.Vector3,TC=new T.Vector3,TQ=new T.Quaternion;
-  // one moment: add up the moving shapes, stand them on the bones, take the normals there and turn them back
-  function frame(v,H,f){const t0=performance.now(),n=H.n,nb=H.nb,K=H.k,co=H.co[f],r=H.r||=new Float32Array(nb*3),R=H.R||=(H.mi?new Float32Array(n*3):r),X=H.X||=new Float32Array(n*3),N=H.N||=new Float32Array(n*3),B=H.B||=new Float32Array(n*9);H.data||=new Int16Array(256*H.h*4*H.nf);r.fill(0);N.fill(0);
-    for(let k=0;k<K;k++){const j=k*3,b=H.b[j/60|0],st=b.length/nb,w=co[k];for(let i=0,e=j%60,o=0;i<nb;i++,e+=st,o+=3){r[o]+=b[e]*w;r[o+1]+=b[e+1]*w;r[o+2]+=b[e+2]*w}}
-    if(H.mi)for(let i=0,o=0;i<n;i++,o+=3){const a=H.mi[o]*3,b=H.mi[o+1]*3,c=H.mi[o+2]*3,x=H.mw[o],y=H.mw[o+1],z=H.mw[o+2];R[o]=r[a]*x+r[b]*y+r[c]*z;R[o+1]=r[a+1]*x+r[b+1]*y+r[c+1]*z;R[o+2]=r[a+2]*x+r[b+2]*y+r[c+2]*z}
-    const p=ps;if(fem){const a=A,z=Z,b=blend,t=v.t;A=v;Z=null;blend=0;v.t=H.tk[f];sample(v.frames,v.t,p);FEM.pose(p);A=a;Z=z;blend=b;v.t=t}else sample(v.frames,H.tk[f],p);for(let b=0;b<NB;b++){const c=C0[b],e=m4.compose(p[b].p,p[b].q,fem?FEM.S[b]:one).multiply(new T.Matrix4().makeTranslation(-c.x,-c.y,-c.z)).elements;for(let y=0;y<3;y++)for(let x=0;x<4;x++)Q[b*12+y*4+x]=e[x*4+y]}
-    if(H.tw)foreTurn(p,TW);const c9=C0[9],E9=new Float64Array(12);
-    const part=(k,w,t,sg)=>{TX.set(FA[0]*sg,FA[1],FA[2]);TC.set(c9.x*sg,c9.y,c9.z);TQ.setFromAxisAngle(TX,t);TR.makeRotationFromQuaternion(TQ);const r=TR.elements,z=k*12,d=TX.copy(TC).applyQuaternion(TQ),u=TC.x-d.x,v=TC.y-d.y,q=TC.z-d.z;for(let y=0;y<3;y++){const a=Q[z+y*4],b=Q[z+y*4+1],c=Q[z+y*4+2];for(let x=0;x<3;x++)E9[y*4+x]+=w*(a*r[x*4]+b*r[x*4+1]+c*r[x*4+2]-(x?x>1?c:b:a));E9[y*4+3]+=w*(a*u+b*v+c*q)}};
-    for(let i=0,o=0;i<n;i++,o+=3){let a0=0,a1=0,a2=0,a3=0,b0=0,b1=0,b2=0,b3=0,c0=0,c1=0,c2=0,c3=0;for(let q=0;q<4;q++){const w=H.W[i*4+q]/255;if(w){const e=H.J[i*4+q]*12;a0+=Q[e]*w;a1+=Q[e+1]*w;a2+=Q[e+2]*w;a3+=Q[e+3]*w;b0+=Q[e+4]*w;b1+=Q[e+5]*w;b2+=Q[e+6]*w;b3+=Q[e+7]*w;c0+=Q[e+8]*w;c1+=Q[e+9]*w;c2+=Q[e+10]*w;c3+=Q[e+11]*w}}
-      if(H.tw){const k=H.P[o]>0?9:18;let a=0,b=0;for(let q=0;q<4;q++){const e=H.J[i*4+q];if(e===k)a+=H.W[i*4+q]/255;else if(e===k+1)b+=H.W[i*4+q]/255}if(a>=.004&&b>=.004){const s=b/(a+b),t=TW[k>9?1:0],g=k>9?-1:1;E9.fill(0);for(const[j,w,h]of[[k,(a+b)*(1-s),s*t],[k+1,(a+b)*s,(s-1)*t]])part(j,w,h,g);a0+=E9[0];a1+=E9[1];a2+=E9[2];a3+=E9[3];b0+=E9[4];b1+=E9[5];b2+=E9[6];b3+=E9[7];c0+=E9[8];c1+=E9[9];c2+=E9[10];c3+=E9[11]}}
-      let p0=H.P[o]*1e-4,p1=H.P[o+1]*1e-4,p2=H.P[o+2]*1e-4;if(H.tw&&p1>.75&&p1<1.2){const k=p0>0?9:18,sg=k===9?1:-1,t=sg*TW[k>9?1:0]/2.094;if(t>0){let a=0;for(let q=0;q<4;q++){const e=H.J[i*4+q];if(e===k||e===k+1)a+=H.W[i*4+q]/255}if(a>=.3){const c=D.c0[9],d0=p0*sg-c[0],d1=p1-c[1],d2=p2-c[2],h=d0*FA[0]+d1*FA[1]+d2*FA[2];let u=Math.min(Math.max(h/FLN,0),1)*10;const j=Math.min(Math.floor(u),9),l=RND[j+(fem?11:0)],m=RND[j+1+(fem?11:0)];u-=j;const r=l.map((v,q)=>v+(m[q]-v)*u);let w=Math.min(Math.max((a-.3)/.6,0),1);w=w*w*(3-2*w);const g=Math.pow(r[3],.5*Math.min(t,1.2)*w),A=Math.cos(r[2]),B=Math.sin(r[2]),x=d0*FE1[0]+d1*FE1[1]+d2*FE1[2]-r[0],y=d0*FE2[0]+d1*FE2[1]+d2*FE2[2]-r[1],L=(x*A+y*B)*g,M=(y*A-x*B)/g,X=A*L-B*M+r[0],Y=B*L+A*M+r[1];p0=(c[0]+FA[0]*h+FE1[0]*X+FE2[0]*Y)*sg;p1=c[1]+FA[1]*h+FE1[1]*X+FE2[1]*Y;p2=c[2]+FA[2]*h+FE1[2]*X+FE2[2]*Y}}}
-      const x=p0+R[o],y=p1+R[o+1],z=p2+R[o+2];X[o]=a0*x+a1*y+a2*z+a3;X[o+1]=b0*x+b1*y+b2*z+b3;X[o+2]=c0*x+c1*y+c2*z+c3;const g=i*9;B[g]=a0;B[g+1]=a1;B[g+2]=a2;B[g+3]=b0;B[g+4]=b1;B[g+5]=b2;B[g+6]=c0;B[g+7]=c1;B[g+8]=c2}
-    const ix=H.ix;for(let t=0;t<ix.length;t+=3){const a=ix[t]*3,b=ix[t+1]*3,c=ix[t+2]*3,ux=X[b]-X[a],uy=X[b+1]-X[a+1],uz=X[b+2]-X[a+2],vx=X[c]-X[a],vy=X[c+1]-X[a+1],vz=X[c+2]-X[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;N[a]+=x;N[a+1]+=y;N[a+2]+=z;N[b]+=x;N[b+1]+=y;N[b+2]+=z;N[c]+=x;N[c+1]+=y;N[c+2]+=z}
-    const O=H.data,o0=f*256*H.h*4,rd=Math.round,cc=H.cc?.[f];for(let i=0,o=0;i<n;i++,o+=3){const g=i*9,a=N[o],b=N[o+1],c=N[o+2];const A0=B[g],A1=B[g+1],A2=B[g+2],B0=B[g+3],B1=B[g+4],B2=B[g+5],D0=B[g+6],D1=B[g+7],D2=B[g+8],X0=B1*D2-B2*D1,X1=B2*D0-B0*D2,X2=B0*D1-B1*D0,dt=A0*X0+A1*X1+A2*X2<0?-1:1;let x=(X0*a+(D1*A2-D2*A1)*b+(A1*B2-A2*B1)*c)*dt,y=(X1*a+(D2*A0-D0*A2)*b+(A2*B0-A0*B2)*c)*dt,z=(X2*a+(D0*A1-D1*A0)*b+(A0*B1-A1*B0)*c)*dt;const s=Math.abs(x)+Math.abs(y)+Math.abs(z)||1;x/=s;y/=s;if(z<0){const t=x;x=(1-Math.abs(y))*(t<0?-1:1);y=(1-Math.abs(t))*(y<0?-1:1)}
-      const d=o0+i*4;O[d+3]=rd(x*127)<<8|rd(y*127)&255;if(H.pack){let s=H.c[i*H.cs]/127;for(let k=0;k<H.kc;k++)s+=H.c[i*H.cs+1+k]*cc[k];const g=rd(clamp(s)*63);O[d]=rd(R[o]*H.u)<<2|g>>4;O[d+1]=rd(R[o+1]*H.u)<<2|g>>2&3;O[d+2]=rd(R[o+2]*H.u)<<2|g&3}else for(let q=0;q<3;q++)O[d+q]=Math.max(-32767,Math.min(32767,rd(R[o+q]*H.u)))}
-    H.ms+=performance.now()-t0}
   // three meshes to show: the skin on the weights the solver was read out with, the shorts and the shirt
   const xg=new T.BufferGeometry();for(const q in sg.attributes)xg.setAttribute(q,sg.attributes[q]);xg.setIndex(sg.index);['aJ','aW'].forEach((k,i)=>xg.setAttribute(k,wNew[i]));
   const S={id,fem,geo:[xg,...(geo||[1,2].map(i=>SKIN.mesh[i].geometry))],used:0,ready:()=>!!(cloth.tex&&skin.tex),
-    work(ms){const v=mv[id];if(!v.frames||S.ready())return;const t=performance.now();for(const H of[skin,cloth]){if(H.tex)continue;while(H.done<H.nf){if(performance.now()-t>=ms)return;frame(v,H,H.done++)}
-      const x=H.tex=new T.DataArrayTexture(H.data,256,H.h,H.nf);x.format=T.RGBAIntegerFormat;x.type=T.ShortType;x.internalFormat='RGBA16I';x.needsUpdate=true;H.data=H.b=H.r=H.R=H.X=H.N=H.B=null;x.onUpdate=()=>{x.image.data=null;x.onUpdate=null};R.initTexture(x);return}},
+    work(){const v=mv[id];if(!v.frames||S.busy)return;S.busy=1;const K=mm.tk,nf=skin.nf,TW=new Float64Array(nf*2),tw=[0,0],c9=C0[9],arm={FA,FE1,FE2,FLN,RND,C9:[c9.x,c9.y,c9.z]};
+      const at=f=>{if(fem){const a=A,z=Z,b=blend,t=v.t;A=v;Z=null;blend=0;v.t=K[f];sample(v.frames,v.t,ps);FEM.pose(ps);A=a;Z=z;blend=b;v.t=t}else sample(v.frames,K[f],ps);foreTurn(ps,tw);TW.set(tw,f*2);return ps},Q=bonesAt(nf,at,fem&&FEM.S);
+      for(const H of[skin,cloth])UNPACK(1,{...H,tk:null,Q,TW,arm}).then(d=>layered(d,H.h,H.nf)).then(x=>{H.b=null;if(S.gone)x.dispose();else H.tex=x},e=>{console.error(e);S.bad=1})},
     at(){const K=mm.tk,n=K.length,t=mod(mv[id].t);let a=0,b=n;while(b-a>1){const m=a+b>>1;K[m]<=t?a=m:b=m}const e=b<n?K[b]:1;XU.uCa.value.set(a,b%n,(t-K[a])/(e-K[a]),0)},
     put(){XU.uClo.value=cloth.tex;U.uSk.value=skin.tex;SOLV.mesh.forEach((q,i)=>q.geometry=S.geo[i%3])},
-    free(){cloth.tex?.dispose();skin.tex?.dispose();xg.dispose();geo?.forEach(g=>g.dispose())}};
+    free(){S.gone=1;cloth.tex?.dispose();skin.tex?.dispose();xg.dispose();geo?.forEach(g=>g.dispose())}};
   return S};
 // ---------- movements whose skin and clothes were worked out by a physics solver (skin, fat, cloth and bar press on each other). They are shown while a movement plays on its own;
 // from one movement to the next the page's own clothes take over, because those can be blended. The two dissolve into each other in a quarter of a second
@@ -1550,7 +1539,7 @@ const SOLV={has:[["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sum
   init(){const d=new T.DataArrayTexture(new Int16Array(4),1,1,1);d.format=T.RGBAIntegerFormat;d.type=T.ShortType;d.internalFormat='RGBA16I';d.needsUpdate=true;U.uSk.value=XU.uClo.value=d;
     const cut={value:-9};[SKIN.mesh,SKIN.pre].forEach((L,p)=>L.forEach((o,i)=>{const n=['skin','shorts','tee'][i],q=new T.Mesh(o.geometry,patch(o.material.clone(),cut,n+(p?'pre':''),1));q.frustumCulled=false;q.renderOrder=o.renderOrder;q.visible=false;if(!p){q.colour=1;q.customDepthMaterial=patch(o.customDepthMaterial.clone(),cut,i?'clothdepth':'depth',1)}scene.add(q);this.mesh.push(q)}))},
   step(dt){const f=+FEM.on,id=mode.id,due=SKIN.to>.5&&!!mode.frames&&this.has[f].includes(id),o=due?this.get(f,id):null,s=o?.s,t=performance.now();if(o)o.used=t;
-    if(s&&!s.ready()&&!Z)s.work(14);
+    if(s&&!s.busy&&!Z)s.work();
     if(this.on&&this.on.fem!==!!f){this.on=null;this.k=0}
     const show=!Z&&A===mode&&s?.ready()?s:null,cut=reduce||SKIN.x<.01;
     if(this.on&&this.on!==show){this.k=cut?0:Math.max(0,this.k-dt/.25);if(!this.k)this.on=null}
@@ -1571,7 +1560,10 @@ Object.defineProperties(FX,Object.getOwnPropertyDescriptors({T,R,B,load:get,scen
  // camera to a place of the caller's own choosing, the short way round
  flyTo(pos,to){view='';const s0=new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),s1=new T.Spherical().setFromVector3(pos.clone().sub(to));while(s1.theta-s0.theta>Math.PI)s1.theta-=6.28319;while(s1.theta-s0.theta<-Math.PI)s1.theta+=6.28319;fly={t:0,s0,s1,a:ctl.target.clone(),b:to.clone(),up:cam.up.clone()}},
 get flying(){return!!fly},hold(on){if(on){FX._was=playing;playing=false;mode.rate=0;icon()}else if(FX._was){playing=true;icon()}},seek(x){const m=mode;m.t=m===mv.walk?Math.max(0,Math.floor(m.t)+x):mod(x);if(m===mv.walk)start=Math.floor(m.t*2)-9}}));
-setLook(1,0);await R.compileAsync(scene,cam);setLook(0,1);await R.compileAsync(scene,cam);setLook(0,0);await R.compileAsync(scene,cam);GL.draw(cam,0);draw();$('load').classList.add('off');FX.hooks.ready?.();requestAnimationFrame(n=>{t0=n;frame(n)});
+setLook(1,0);await R.compileAsync(scene,cam);setLook(0,1);await R.compileAsync(scene,cam);setLook(0,0);await R.compileAsync(scene,cam);GL.draw(cam,0);draw();
+// every picture is drawn once, on a single pixel, while the page is still loading: half dressed, so that skin, clothes and muscles are all there
+await Promise.all([shadowsAhead([...SKIN.mesh,...SOLV.mesh]),GL.ahead()]);
+{const x=SKIN.x,m=U.uMix.value;SKIN.x=.7;U.uMix.value=.5;R.setScissor(0,0,1,1);R.setScissorTest(true);draw();R.setScissorTest(false);SKIN.x=x;U.uMix.value=m}draw();$('load').classList.add('off');FX.hooks.ready?.();requestAnimationFrame(n=>{t0=n;frame(n)});
 
 
 

@@ -15,11 +15,11 @@ vec3 wire(vec3 hot,float act,float fc,float li,float px,float dk){float ot=max(v
 export async function make({FX,patch,head,uNet}){
   const{T,D}=FX,NB=D.names.length,neut=D.names.findIndex(n=>n?.[0]==='Left tibialis anterior');
   const r=await fetch('net.bin');if(!r.ok)throw Error('net.bin '+r.status);
-  const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),hl=new DataView(buf).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),rest=()=>new Promise(f=>setTimeout(f));
+  const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),hl=new DataView(buf).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),rest=()=>new Promise(f=>setTimeout(f));let due=performance.now()+6;const breathe=()=>performance.now()<due?null:rest().then(()=>{due=performance.now()+6});   // six thousandths of a second at a time, so nothing on the page stands still
   let at=4+hl;const X={};
   for(const[k,n,c,b]of H.s){const o=new Int32Array(n*c);for(let j=0;j<c;j++){const B=new Uint8Array(buf,at,n*b);at+=n*b;let v=0;
-      for(let i=0;i<n;i++){let z=B[i];if(b>1)z|=B[n+i]<<8;if(b>2)z|=B[2*n+i]<<16;v=b>1?v+(z>>>1^-(z&1)):v+z&255;o[i*c+j]=v}}
-    X[k]=o;if(at%7===0||n>2e5)await rest()}
+      for(let i=0;i<n;i++){let z=B[i];if(b>1)z|=B[n+i]<<8;if(b>2)z|=B[2*n+i]<<16;v=b>1?v+(z>>>1^-(z&1)):v+z&255;o[i*c+j]=v}await breathe()}
+    X[k]=o;}
   // one point of the net is used by several cells and, on a border, by several muscles: R[i] is the point, o how much of it belongs to this muscle and to the two next to it
   const N=H.N,R=new Uint32Array(N);{let v=0,p=0;for(let i=0;i<N;i++){const d=X.r[i]-p&255;p=X.r[i];v+=d;R[i]=v}}
   const lab=H.names.map(n=>n==null?NB:D.names.findIndex(x=>x?.[0]===n));if(lab.some(i=>i<0))throw Error('net: a muscle is missing');
@@ -27,10 +27,10 @@ export async function make({FX,patch,head,uNet}){
   for(let i=0;i<N;i++){const s=R[i],a=i*4;for(let q=0;q<3;q++){P[a+q]=X.p[s*3+q];F[a+q]=X.f[s*3+q];O[a+q]=X.o[i*3+q]*16;C[a+q]=150}
     let x=X.n[s*2]/1023,y=X.n[s*2+1]/1023;const z=1-Math.abs(x)-Math.abs(y);if(z<0){const t=x;x=(1-Math.abs(y))*(t>=0?1:-1);y=(1-Math.abs(t))*(y>=0?1:-1)}const l=127/Math.hypot(x,y,z);Q[a]=Math.round(x*l);Q[a+1]=Math.round(y*l);Q[a+2]=Math.round(z*l);
     for(let q=0;q<4;q++){J[a+q]=X.j[s*4+q];W[a+q]=X.w[s*4+q];A[a+q]=X.g[s*4+q];B[a+q]=X.h[s*4+q]}
-    const id=lab[X.l[i]];F[a+3]=X.b[s];C[a+3]=D.names[id]?.[1]??0;G[a]=X.u[i]&1;G[a+1]=X.u[i]>>1;G[a+2]=id;if((i&65535)===65535)await rest()}
+    const id=lab[X.l[i]];F[a+3]=X.b[s];C[a+3]=D.names[id]?.[1]??0;G[a]=X.u[i]&1;G[a+1]=X.u[i]>>1;G[a+2]=id;if((i&8191)===8191)await breathe()}
   const IL=(k,a,z,o,nm,b=new T.InterleavedBuffer(a,4))=>g.setAttribute(k,new T.InterleavedBufferAttribute(b,z,o,nm));
   IL('position',P,3,0);IL('normal',Q,3,0,true);put('aJ',J,4);put('aW',W,4,true);put('aFg',A,4,true);put('aFh',B,4,true);put('aC',C,4);put('aO',O,4,true);put('aG',G,4);{const b=new T.InterleavedBuffer(F,4);IL('aF',F,3,0,false,b);IL('aBl',F,1,3,false,b)}
-  const I=new Uint32Array(H.T*3);for(let i=0;i<H.T;i++){const a=X.t0[i];I[i*3]=a;I[i*3+1]=a+X.t1[i];I[i*3+2]=a+X.t2[i]}g.setIndex(new T.BufferAttribute(I,1));
+  const I=new Uint32Array(H.T*3);for(let i=0;i<H.T;i++){const a=X.t0[i];I[i*3]=a;I[i*3+1]=a+X.t1[i];I[i*3+2]=a+X.t2[i]}await breathe();g.setIndex(new T.BufferAttribute(I,1));
 
   // body=1: the net; 0: the plain head, which brings its own grid
   const cut={value:-.5,li:1},V=(v,body)=>{
