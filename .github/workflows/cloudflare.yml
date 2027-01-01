@@ -35,6 +35,11 @@ jobs:
       - uses: actions/checkout@v4
         if: env.HAS_TOKEN == 'true'
 
+      # 每個動作的每塊肌肉都要有內容：有數字、有等級、很低、拉長，或寫明為什麼算不準。有空白就不部署
+      - name: 檢查肌肉資料有沒有空白
+        if: env.HAS_TOKEN == 'true'
+        run: python3 tools/check_muscles.py walker
+
       # 網站＝walker/ 原樣，加上搜尋和分享用的說明
       - name: 組成網站資料夾
         if: env.HAS_TOKEN == 'true'
