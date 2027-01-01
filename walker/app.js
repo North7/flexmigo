@@ -1537,7 +1537,7 @@ const foreTurn=(P,o)=>{for(const i of[0,1]){const q=dq.copy(P[i?18:9].q).invert(
   return S};
 // ---------- movements whose skin and clothes were worked out by a physics solver (skin, fat, cloth and bar press on each other). They are shown while a movement plays on its own;
 // from one movement to the next the page's own clothes take over, because those can be blended. The two dissolve into each other in a quarter of a second
-const SOLV={has:[["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow", "goblet", "kbswing", "press"], ["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow", "press"]],mesh:[],L:{},on:null,k:0,
+const SOLV={has:[["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow", "goblet", "kbswing", "press", "wristcurl"], ["bsquat", "frontsquat", "goodmorning", "ohp", "deadlift", "sumo", "uprow", "press"]],mesh:[],L:{},on:null,k:0,
   // unpacking starts when no change of movement is under way
   async calm(){while(Z)await new Promise(r=>setTimeout(r,60))},
   get(f,id){return this.L[f+id]||=(()=>{const o={s:null,used:0};mkSolv(`${f?'newf':'new'}/${id}/`,!!f,id).then(s=>o.s=s,e=>{console.error(e);o.bad=1});return o})()},
