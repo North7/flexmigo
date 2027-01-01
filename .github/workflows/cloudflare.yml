@@ -43,7 +43,7 @@ jobs:
           python3 - <<'PY'
           p='site/index.html'; s=open(p,encoding='utf-8').read(); t='<title>Flexmigo</title>'
           assert s.count(t)==1
-          d='在瀏覽器裡看 3D 人體做健身、瑜伽和拉伸動作，同時看到每塊肌肉出多少力、哪裡被拉長。81 個動作，男女兩種身體。'
+          d='在瀏覽器裡看 3D 人體做健身、瑜伽和拉伸動作，同時看到每塊肌肉出多少力、哪裡被拉長。82 個動作，男女兩種身體。'
           m=t+f'\n<meta name="description" content="{d}">\n<link rel="canonical" href="https://flexmigo.aronlab.dev/">\n<meta property="og:title" content="Flexmigo"><meta property="og:description" content="{d}"><meta property="og:url" content="https://flexmigo.aronlab.dev/"><meta property="og:type" content="website">'
           open(p,'w',encoding='utf-8').write(s.replace(t,m))
           PY
